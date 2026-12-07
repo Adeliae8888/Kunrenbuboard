@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.0.1</title>
+<title>訓練部ボード Ver.1.0.2</title>
 <style>
 :root{--line:#dadce0;--line2:#e8eaed;--txt:#1f2937;--sub:#6b7280;--pri:#1a73e8;--bg:#fff;--side:#f8fafc;--sat:#eef4ff;--sun:#fff1f1;--today:#1a73e8;--sel:#e8f0fe;--hh:44px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -102,22 +102,35 @@ table.st{border-collapse:collapse;width:100%}table.st th,table.st td{border:1px 
 .pchip{background:#e8f0fe;color:#174ea6;border-radius:12px;padding:1px 8px;font-size:12px;white-space:nowrap}.pchip b{margin-left:4px;cursor:pointer;color:#5f6368}
 .pres{display:none;position:absolute;left:0;top:26px;width:300px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:10}.pres div{padding:5px 9px;cursor:pointer}.pres div:hover,.pres div.on{background:#f1f3f4}
 .ppanel{border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-height:260px;overflow:auto;background:#fafbfc}.pg{margin:4px 0}.pg>div{display:flex;flex-wrap:wrap;gap:2px 12px;padding-left:20px}.pg label{cursor:pointer;white-space:nowrap}
+/* 1.0.2：付箋（どこにでも貼る）・まだ見ていない変更・Enterで保存 */
+#nlay{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.snote{position:absolute;pointer-events:auto;min-height:34px;max-height:150px;overflow:hidden;padding:6px 8px;font-size:12px;line-height:1.35;white-space:pre-wrap;word-break:break-all;border:1px solid rgba(0,0,0,.12);border-radius:2px;box-shadow:2px 3px 8px rgba(0,0,0,.22);cursor:grab;user-select:none;transform:rotate(-1deg)}
+.snote:hover{box-shadow:3px 5px 12px rgba(0,0,0,.28);z-index:2}.snote.drag{cursor:grabbing;opacity:.85}
+.bar.un,.tev.un{box-shadow:0 0 0 2px #d93025!important}.bar.un.sel,.tev.un.sel{box-shadow:0 0 0 2px #d93025,0 0 0 4px #202124!important}
+.unb{color:#d93025;font-size:9px;margin-right:2px}
+.rd,.bar .rd,.tev .rd,.bar .nm.rd,.bar .k.rd,.bar .tm.rd{color:#d93025!important;font-weight:700}
+.unw{background:#fce8e6;border:1px solid #f6aea9;color:#c5221f;border-radius:6px;padding:5px 8px;margin-bottom:8px;font-size:12px}
+.yv td.un span{box-shadow:0 0 0 2px #d93025;border-radius:50%}
+.btn.bell.on{border-color:#d93025;background:#fce8e6;color:#c5221f;font-weight:700}
+#det .chg{color:#d93025!important;border-color:#d93025!important;box-shadow:0 0 0 1px #d93025;font-weight:700}
+#det .btn.pri.kf{box-shadow:0 0 0 3px rgba(26,115,232,.45);outline:2px solid #1a73e8;outline-offset:1px}
+fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacity:.6}
 
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.0.1</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.0.2</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
 <div class="seg" id="vseg"></div>
 <button class="btn pri" data-a="create" title="イベントを作る（C）">＋ 作る</button>
-<button class="btn" data-a="note" title="選んでいる日に付箋を貼る">📌 付箋</button>
-<span class="chip" id="chip"></span>
-<button class="btn" data-a="settings" title="設定（共同編集・種類・記入者の立場・ScheduleBoard・データ）">⚙ 設定</button>
+<button class="btn" data-a="note" title="いま見ている日・週・月・年に付箋を貼る（ドラッグでどこにでも動かせます）">📌 付箋</button>
+<button class="btn bell" id="bell" data-a="bell" title="自分がまだ見ていない変更" style="display:none">🔔</button><span class="chip" id="chip"></span>
+<button class="btn" data-a="settings" title="設定（共同編集・種類・記入者・ScheduleBoard・データ）">⚙ 設定</button>
 </header>
 <div class="banner" id="banner" style="display:none"></div>
-<div class="wrap"><aside></aside><main><div class="vw" id="view"></div></main></div>
+<div class="wrap"><aside></aside><main><div class="vw" id="view"></div><div id="nlay"></div></main></div>
 <div id="pop"></div><div id="det"></div><div id="lb"><img alt=""></div><div id="toast"></div>
 <script>
 /* ===== 訓練部ボード 共有エンジン（訓練部ボード・訓練部さん で同じものを使う） =====
@@ -125,8 +138,9 @@ table.st{border-collapse:collapse;width:100%}table.st th,table.st td{border:1px 
      イベント/<id>.json      … 1件1ファイル（本体）
      付箋/<id>.json
      月のメモ/<YYYY-MM>.json
-     設定.json               … 種類・記入者の立場
+     設定.json               … 種類・人
      まとめ役.json           … まとめ役のパスワード（ハッシュ）
+     訓練部ボード_目印.json  … まとめ役が決めた共有フォルダの目印（これがないフォルダは選べない）
      変更記録/<端末>.jsonl   … 端末（画面）ごとの変更の記録。ほかの端末はふえた分だけ読む
      まとめ.json             … ある時点の全件（起動を速くするため）
      消したイベント/<id>.json … 30日間もどせる
@@ -172,6 +186,15 @@ function dirStore(root){
     remove:p=>timeout((async()=>{const{dirs,name}=split(p);try{const d=await dir(dirs,false);await d.removeEntry(name)}catch(e){if(!nf(e))throw e}})()),
     list:p=>timeout((async()=>{try{const d=await dir(String(p).split('/').filter(Boolean),false);const out=[];for await(const[n]of d.entries())out.push(n);return out}catch(e){if(nf(e))return[];throw e}})()),
     _file:file}}
+/* ---- 目印（まとめ役が決めた共有フォルダだけを選べるようにする） ---- */
+const MARK='訓練部ボード_目印.json';
+async function readMark(h){try{const f=await(await h.getFileHandle(MARK)).getFile();const o=JSON.parse(await f.text());return o&&o.id?o:null}catch(_){return null}}
+async function isLegacy(h){for(const n of [F.settings,F.snap,F.admin]){try{await h.getFileHandle(n);return true}catch(_){}}return false}
+/* 選んだフォルダとその下（4階層まで）から目印のあるフォルダを探す。path＝選んだフォルダからの道筋 */
+function findBoards(h,depth=4,limit=500){return timeout((async()=>{const out=[];let n=0;const q=[[h,[]]];
+  while(q.length&&n<limit){const[d,path]=q.shift();n++;const m=await readMark(d);if(m){out.push({h:d,path,mark:m});continue}if(path.length>=depth)continue;
+    try{for await(const[nm,c]of d.entries()){if(c&&c.kind==='directory'&&!/^[.$~]/.test(nm)&&!Object.values(DIR).includes(nm))q.push([c,[...path,nm]])}}catch(_){}}
+  return out})(),60000)}
 function folderStore(root){const s=dirStore(root);s.readFrom=(p,off)=>timeout((async()=>{const f=await s._file(p);if(!f)return null;if(f.size<=off)return{text:'',size:f.size};return{text:await f.slice(off).text(),size:f.size}})());return s}
 /* ---- 端末・名前 ---- */
 function clientId(app){let id='';try{id=sessionStorage.getItem('kbe.client')||''}catch(_){}if(!id){id=app+'-'+rid();try{sessionStorage.setItem('kbe.client',id)}catch(_){}}return id}
@@ -223,7 +246,7 @@ function create(opt){
   /* ---- 外から使う ---- */
   E.rid=rid;E.DIR=DIR;E.F=F;
   E.useLocal=async function(){E.stop();E.store=idbStore(opt.idb||'kunrenbuBoard');E.mode='local';await loadAll();E.onChange('load')};
-  E.useFolder=async function(handle){E.stop();E.store=folderStore(handle);E.mode='folder';
+  E.useFolder=async function(handle){E.stop();E.store=folderStore(handle);E.mode='folder';E.admin=false;E.mark=await readMark(handle);
     if(!await E.store.read(F.readme).catch(()=>null))await E.store.write(F.readme,'訓練部ボードの共同編集フォルダです。\r\n中のファイルは手で直さないでください。\r\nイベントは「イベント」フォルダに1件1ファイルで入っています。\r\n').catch(()=>{});
     await loadAll();E.start();E.onChange('load')};
   E.reloadAll=async()=>{await loadAll(true);await snapshot().catch(()=>{});E.onChange('load')};
@@ -267,14 +290,15 @@ function create(opt){
   /* まとめ役 */
   E.adminInfo=()=>readJson(F.admin);
   E.setAdmin=async function(pw){const salt=rid('s');await E.store.write(F.admin,JSON.stringify({salt,hash:await sha(salt+pw),by:E.name,at:Date.now()}));E.admin=true};
+  E.placeMark=async function(name){const m={format:'kunrenbuboard-mark',id:rid('b'),name:name||E.store.name,by:E.name,at:Date.now()};await E.store.write(MARK,JSON.stringify(m,null,1));E.mark=m;return m};
   E.login=async function(pw){const a=await readJson(F.admin);if(!a)return false;E.admin=(await sha(a.salt+pw))===a.hash;return E.admin};
   E.snapshot=snapshot;
   return E}
-return{create,idbStore,folderStore,sha,rid};
+return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.0.1';
+const APP_VER='1.0.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -309,7 +333,7 @@ function jpHol(y){if(HOLC.has(y))return HOLC.get(y);const H={};const k=(m,d)=>`$
   HOLC.set(y,H);return H}
 const hol=s=>jpHol(+s.slice(0,4))[s]||'';
 
-/* ---- 設定（種類・記入者の立場。共有フォルダの 設定.json） ----
+/* ---- 設定（種類。共有フォルダの 設定.json） ----
    種類 place：訓練部さんの週間でどこに出すか（ev＝イベント欄、trip＝出張者欄）
    show：その種類の初期の表示先（week＝訓練部さんの週間、month＝同 月間、board＝このボード、sb＝ScheduleBoard） */
 const SHOWV=[['board','ボード'],['week','週間'],['month','月間'],['sb','ScheduleBoard']];
@@ -322,7 +346,13 @@ const PREC=[['d','日付'],['j0','上旬'],['j1','中旬'],['j2','下旬'],['m',
 const SET=()=>{const s=K.settings||{};return{kinds:s.kinds&&s.kinds.length?s.kinds:DEF_SET.kinds,roles:s.roles&&s.roles.length?s.roles:DEF_SET.roles}};
 const kindOf=id=>SET().kinds.find(k=>k.id===id),kindName=id=>(kindOf(id)||{}).name||'（種類なし）';
 const roleOf=id=>SET().roles.find(r=>r.id===id);
-const colOf=ev=>(roleOf(ev.role)||{}).color||ev.color||'#6b7280';
+/* 記入者：人の一覧から選ぶか、その都度書く（ev.writer＝表示する名前、ev.writerId＝人の番号）。空なら操作した人（書いた人）。
+   前の版の「記入者の立場」（ev.role）は、記入者が空のときだけ名前として出す */
+const writerOf=ev=>{if(ev.writer)return ev.writer;const r=ev.role&&(K.settings&&K.settings.roles||DEF_SET.roles).find(x=>x.id===ev.role);return r?r.name:(ev.by||'')};
+/* 帯の色＝種類の色（設定の「種類」で決める。決めていない種類は並び順で色を割り当てる） */
+const KCOL=['#2563eb','#059669','#d97706','#7c3aed','#0891b2','#dc2626','#db2777','#ea580c','#6b7280','#111827'];
+const kindCol=k=>{if(!k)return '#6b7280';if(k.color)return k.color;const i=SET().kinds.indexOf(k);return KCOL[(i<0?0:i)%KCOL.length]};
+const colOf=ev=>kindCol(kindOf(ev.kind));
 function shown(ev,v){if(ev.show&&typeof ev.show[v]==='boolean')return ev.show[v];const k=kindOf(ev.kind);return k&&k.show?!!k.show[v]:v==='board'}
 
 /* ---- イベントの期間（あいまいな期間＝上旬・中旬・下旬・月内も扱う。訓練部さんと同じ形） ---- */
@@ -357,7 +387,7 @@ function rrDates(rr,start,from,to){const out=[],iv=Math.max(1,+rr.interval||1),u
 /* ---- 表示する回の一覧。o={ev,key,sd,ed,st,et,rdate,fz,timed} ---- */
 function mkOcc(ev,sd,ed,rdate){const st=tmin(ev.time);const timed=!fuzzy(ev)&&sd===ed&&st!=null;let et=tmin(ev.etime);if(et==null||et<=st)et=Math.min(24*60,(st||0)+60);
   return{ev,key:ev.id+(rdate?'|'+rdate:''),sd,ed,st:st,et,rdate,fz:fuzzy(ev),timed}}
-function visible(ev){if(!U.allShow&&!shown(ev,'board'))return false;if(U.hidK.has(ev.kind)||U.hidR.has(ev.role||''))return false;return true}
+function visible(ev){if(!U.allShow&&!shown(ev,'board'))return false;if(U.hidK.has(ev.kind))return false;return true}
 function occs(from,to,all){const out=[],ov=new Set();
   for(const ev of K.events.values())if(ev.rid&&ev.rdate)ov.add(ev.rid+'|'+ev.rdate);
   for(const ev of K.events.values()){if(!all&&!visible(ev))continue;if(!ev.s||!ev.e)continue;
@@ -393,11 +423,11 @@ const META=(()=>{let db;const open=()=>db||(db=new Promise((res,rej)=>{const r=i
 const LS={get(k,d){try{const v=localStorage.getItem('kb.'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('kb.'+k,JSON.stringify(v))}catch(_){}}};
 
 /* ===== 訓練部ボード 本体（2）画面（年・月・週・日） ===== */
-const U={view:LS.get('view','month'),sel:todayS(),hidK:new Set(LS.get('hidK',[])),hidR:new Set(LS.get('hidR',[])),allShow:false,miniM:null,q:'',selKey:'',role:LS.get('role',''),kind:LS.get('kind','')};
+const U={view:LS.get('view','month'),sel:todayS(),hidK:new Set(LS.get('hidK',[])),hidR:new Set(LS.get('hidR',[])),allShow:false,miniM:null,q:'',selKey:'',role:'',kind:LS.get('kind','')};
 const VNAME={day:'日',week:'週',month:'月',year:'年'};
 const HH=()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||44;
 
-function render(){const s=U.sel,d=pd(s);
+function render(){const s=U.sel,d=pd(s);seenSync();
   $('#vseg').innerHTML=['day','week','month','year'].map(v=>`<button data-a="view" data-v="${v}" class="${U.view===v?'on':''}">${VNAME[v]}</button>`).join('');
   let t='';if(U.view==='year')t=`${d.getFullYear()}年`;else if(U.view==='month')t=`${d.getFullYear()}年${d.getMonth()+1}月`;else if(U.view==='day')t=`${d.getFullYear()}年${mdw(s)}`;
   else{const a=monday(d),b=addD(a,6);t=a.getMonth()===b.getMonth()?`${a.getFullYear()}年${a.getMonth()+1}月${a.getDate()}日 – ${b.getDate()}日`:`${a.getFullYear()}年${a.getMonth()+1}月${a.getDate()}日 – ${a.getFullYear()!==b.getFullYear()?b.getFullYear()+'年':''}${b.getMonth()+1}月${b.getDate()}日`}
@@ -405,7 +435,7 @@ function render(){const s=U.sel,d=pd(s);
   renderSide();
   const m=$('#view');m.className='vw '+U.view+' '+({month:'mv',day:'dv',week:'wv',year:'yvw'}[U.view]);
   if(U.view==='month')rMonth(m);else if(U.view==='year')rYear(m);else rWeek(m,U.view==='day');
-  renderChip()}
+  rNotes();renderChip()}
 
 /* ---- 左：小さなカレンダー・絞り込み・凡例・月のメモ ---- */
 function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=monday(f),T=todayS();
@@ -413,9 +443,8 @@ function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=mond
   for(let w=0;w<6;w++){h+='<tr>';for(let i=0;i<7;i++){const d=addD(st,w*7+i),k=ds(d);const c=[d.getMonth()!==f.getMonth()?'o':'',k===T?'t':'',k===U.sel?'s':'',i===6||hol(k)?'sun':i===5?'sat':''].join(' ');h+=`<td class="${c}"><span data-a="pick" data-d="${k}" title="${esc(hol(k))}">${d.getDate()}</span></td>`}h+='</tr>'}
   h+='</table></div>';
   const S=SET();
-  h+=`<h4>種類</h4><div class="flt">${S.kinds.map(k=>`<label><input type="checkbox" data-ch="hidK" data-id="${k.id}" ${U.hidK.has(k.id)?'':'checked'}> ${esc(k.name)}${k.show&&!k.show.board?' <small class="hint">（ボードに出さない）</small>':''}</label>`).join('')}</div>`;
+  h+=`<h4>種類（背景色）</h4><div class="flt">${S.kinds.map(k=>`<label><input type="checkbox" data-ch="hidK" data-id="${k.id}" ${U.hidK.has(k.id)?'':'checked'}><i style="border-color:${kindCol(k)};background:${kindCol(k)}2e"></i>${esc(k.name)}${k.show&&!k.show.board?' <small class="hint">（ボードに出さない）</small>':''}</label>`).join('')}</div>`;
   h+=`<label class="hint" style="display:block;margin-top:4px"><input type="checkbox" data-ch="allShow" ${U.allShow?'checked':''}> 「ボードに出さない」のイベントも見る</label>`;
-  h+=`<h4>記入者の立場（線の色）</h4><div class="flt">${S.roles.map(r=>`<label><input type="checkbox" data-ch="hidR" data-id="${r.id}" ${U.hidR.has(r.id)?'':'checked'}><i style="border-color:${r.color};background:${r.color}2e"></i>${esc(r.name)}</label>`).join('')}</div>`;
   h+=`<h4>確度（線の形）</h4><div class="lgd"><i></i>確定　<i class="adj"></i>調整中　<i class="tbd"></i>未定<br><i style="background-image:repeating-linear-gradient(135deg,#ccc 0 3px,transparent 3px 6px)"></i>日があいまい（上旬など）</div>`;
   const mk=ymOf(U.sel),mo=K.memos.get(mk);
   h+=`<h4>${+mk.slice(5)}月のメモ</h4><textarea id="mmemo" data-ch="memo" data-m="${mk}" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:4px" placeholder="この月の申し送りなど" ${K.readonly?'disabled':''}>${esc(mo?mo.text:'')}</textarea>${mo&&mo.by?`<div class="hint">${esc(mo.by)}さん ${new Date(mo.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`:''}`;
@@ -423,7 +452,7 @@ function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=mond
   const a=$('aside');if(document.activeElement&&document.activeElement.id==='mmemo'&&a.contains(document.activeElement))return; a.innerHTML=h}
 
 /* ---- 共同編集の状態 ---- */
-function renderChip(){const c=$('#chip');if(!c)return;
+function renderChip(){renderBell();const c=$("#chip");if(!c)return;
   if(K.mode==='cache'){c.className='chip err';c.textContent='共有フォルダにつながりません（最後に読んだ内容）';return}
   if(K.mode!=='folder'){c.className='chip';c.textContent='このPCだけ';c.title='設定の「共同編集」で共有フォルダを選ぶと、みんなで同じボードを使えます。';return}
   const P=[...K.presence.values()];
@@ -431,12 +460,12 @@ function renderChip(){const c=$('#chip');if(!c)return;
   c.className='chip ok';c.textContent=`共同編集：${K.store.name}・${P.length+1}人${K.admin?'・まとめ役':''}`;c.title=['自分：'+(K.name||'（名前なし）'),...P.map(p=>p.name+(p.app==='kunrenbusan'?'（訓練部さん）':'')+(p.editing?'・編集中':''))].join('\n')}
 
 /* ---- 月 ---- */
-function barHtml(o,a,b,ws,lane,top0,cls=''){const ev=o.ev,c=colOf(ev);const i0=dayN(ws,a),n=dayN(a,b)+1;
+function barHtml(o,a,b,ws,lane,top0,cls=''){const ev=o.ev,c=colOf(ev),u=unseen(ev);const i0=dayN(ws,a),n=dayN(a,b)+1;
   const tt=o.timed||(!o.fz&&tmin(ev.time)!=null);const dot=o.timed;
   const st=`left:calc(${i0/7*100}% + 2px);width:calc(${n/7*100}% - 4px);top:${top0+lane*20}px;--c:${c};${dot?'':`background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}`}`;
-  const k=['bar',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',cls].join(' ');
-  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${tt?`<span class="tm">${mtxt(tmin(ev.time))}</span>`:''}<span class="k">${esc(kindName(ev.kind))}</span>${esc(ev.title||'（題名なし）')}${ev.names?`<span class="nm">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
-function tipTxt(o){const ev=o.ev;return `【${kindName(ev.kind)}】${ev.title||''}${ev.names?'（'+ev.names+'）':''}\n${periodTxt(ev,o)}　${o.fz?'':timeTxt(ev)}　${CONF[ev.conf]||''}${roleOf(ev.role)?'・記入：'+roleOf(ev.role).name:''}${ev.by?'・'+ev.by+'さん':''}${ev.note?'\n'+ev.note.slice(0,200):''}`}
+  const k=['bar',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
+  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${tt?`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
+function tipTxt(o){const ev=o.ev;return `【${kindName(ev.kind)}】${ev.title||''}${ev.names?'（'+ev.names+'）':''}\n${periodTxt(ev,o)}　${o.fz?'':timeTxt(ev)}　${CONF[ev.conf]||''}${writerOf(ev)?'・記入者：'+writerOf(ev):''}${ev.note?'\n'+ev.note.slice(0,200):''}`}
 /* 週の中で段を決める。items=[{a,b,...}]（a,b＝その週の中の日） */
 function packLanes(items){const ends=[];for(const it of items){let l=0;while(ends[l]!=null&&ends[l]>=it.a)l++;it.lane=l;ends[l]=it.b}return items}
 function rMonth(m){const f=pd(ymOf(U.sel)+'-01'),st=monday(f),last=new Date(f.getFullYear(),f.getMonth()+1,0);const weeks=Math.ceil((dayN(ds(st),ds(last))+1)/7);const T=todayS();
@@ -447,17 +476,15 @@ function rMonth(m){const f=pd(ymOf(U.sel)+'-01'),st=monday(f),last=new Date(f.ge
   m.innerHTML=h+'</div>';
   const rowH=$('.mw',m).clientHeight,maxL=Math.max(1,Math.floor((rowH-26)/20));
   const all=occs(ds(st),ds(addD(st,weeks*7-1)));all.sort(occSort);
-  const notes=[...K.notes.values()];
   for(let w=0;w<weeks;w++){const ws=ds(addD(st,w*7)),we=addS(ws,6);
-    const segs=[];notes.filter(n=>n.date>=ws&&n.date<=we).forEach(n=>segs.push({note:n,a:n.date,b:n.date}));
+    const segs=[];
     all.forEach(o=>{if(o.ed<ws||o.sd>we)return;segs.push({o,a:o.sd<ws?ws:o.sd,b:o.ed>we?we:o.ed})});
     packLanes(segs);
     const cnt=Array(7).fill(0);segs.forEach(s=>{for(let i=dayN(ws,s.a);i<=dayN(ws,s.b);i++)cnt[i]++});
     const hidden=Array(7).fill(0);let bh='';
     for(const s of segs){const i0=dayN(ws,s.a),i1=dayN(ws,s.b);let ok=s.lane<maxL-1;if(s.lane===maxL-1){ok=true;for(let i=i0;i<=i1;i++)if(cnt[i]>maxL)ok=false}
       if(!ok){for(let i=i0;i<=i1;i++)hidden[i]++;continue}
-      if(s.note){const n=s.note;bh+=`<div class="mnote bar" style="left:calc(${i0/7*100}% + 2px);width:calc(${100/7}% - 4px);top:${26+s.lane*20}px;background:${n.color||'#fff8c5'};border-color:#e2c044" data-note="${n.id}" title="${esc(n.text)}${n.by?'\n（'+esc(n.by)+'さん）':''}">📌 ${esc(n.text.split('\n')[0])}</div>`}
-      else bh+=barHtml(s.o,s.a,s.b,ws,s.lane,26)}
+      bh+=barHtml(s.o,s.a,s.b,ws,s.lane,26)}
     hidden.forEach((n,i)=>{if(n)bh+=`<div class="mmore" style="left:calc(${i/7*100}% + 2px);width:calc(${100/7}% - 4px);top:${26+(maxL-1)*20}px;pointer-events:auto" data-a="more" data-d="${addS(ws,i)}">ほか${n}件</div>`});
     $$('.mbars',m)[w].innerHTML=bh}}
 
@@ -475,24 +502,23 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
   const colTpl=isDay?`56px minmax(${zones*ZW}px,1fr)`:`56px repeat(7,minmax(90px,1fr))`;
   let h=`<div class="wk"><div class="wgw" id="wgw"><div class="wtop" style="position:sticky;top:0;z-index:6;background:#fff;min-width:max-content;width:100%">`;
   h+=`<div class="whead" style="grid-template-columns:${colTpl}"><div class="g"></div>${days.map(k=>{const d=pd(k),hl=hol(k),i=(d.getDay()+6)%7;
-    const ns=[...K.notes.values()].filter(x=>x.date===k);
-    return `<div class="wdhd ${k===T?'t':''} ${k===U.sel?'s':''} ${i===6||hl?'sun':i===5?'sat':''}" data-a="${isDay?'':'toDay'}" data-d="${k}"><div class="w">${WD[d.getDay()]}</div><div class="n">${d.getDate()}</div>${hl?`<div class="hl">${esc(hl)}</div>`:''}${ns.map(x=>`<div class="wnote" data-note="${x.id}" style="background:${x.color||'#fff8c5'}" title="${esc(x.text)}">📌 ${esc(x.text.split('\n')[0])}</div>`).join('')}</div>`}).join('')}</div>`;
+    return `<div class="wdhd ${k===T?'t':''} ${k===U.sel?'s':''} ${i===6||hl?'sun':i===5?'sat':''}" data-a="${isDay?'':'toDay'}" data-d="${k}"><div class="w">${WD[d.getDay()]}</div><div class="n">${d.getDate()}</div>${hl?`<div class="hl">${esc(hl)}</div>`:''}</div>`}).join('')}</div>`;
   /* 終日の段 */
   const segs=packLanes(allday.map(o=>({o,a:o.sd<days[0]?days[0]:o.sd,b:o.ed>days[n-1]?days[n-1]:o.ed})));
   const lanes=Math.max(0,...segs.map(s=>s.lane+1));
   h+=`<div class="wad" style="height:${Math.max(26,lanes*20+6)}px;display:grid;grid-template-columns:${colTpl}"><div class="lbl" style="position:static">終日</div><div style="position:relative;grid-column:2/-1" class="wadin" data-days="${days.join(',')}">`;
   h+=`<div class="cols" style="inset:0;grid-template-columns:repeat(${n},1fr)">${days.map(k=>`<div data-d="${k}"></div>`).join('')}</div>`;
-  h+=segs.map(s=>{const o=s.o,ev=o.ev,c=colOf(ev),i0=days.indexOf(s.a),k=dayN(s.a,s.b)+1;
-    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${!o.fz&&tmin(ev.time)!=null?`<span class="tm">${mtxt(tmin(ev.time))}</span>`:''}<span class="k">${esc(kindName(ev.kind))}</span>${esc(ev.title||'（題名なし）')}${ev.names?`<span class="nm">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
+  h+=segs.map(s=>{const o=s.o,ev=o.ev,c=colOf(ev),i0=days.indexOf(s.a),k=dayN(s.a,s.b)+1,u=unseen(ev);
+    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${!o.fz&&tmin(ev.time)!=null?`<span class="tm${rdc(u,'time','etime')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
   h+=`</div></div></div>`;
   /* 時間の格子 */
   h+=`<div class="wg" style="grid-template-columns:${colTpl};height:${24*hh}px"><div class="gut">${Array.from({length:23},(_,i)=>`<div style="top:${(i+1)*hh}px">${i+1}:00</div>`).join('')}</div>`;
   days.forEach((k,di)=>{const d=pd(k),i=(d.getDay()+6)%7;
     h+=`<div class="wcol ${i===6||hol(k)?'sun':i===5?'sat':''}" data-d="${k}">`;
     if(isDay)for(let z=1;z<zones;z++)h+=`<div class="dzone" style="left:${z*ZW}px"></div>`;
-    h+=per[di].map(o=>{const ev=o.ev,c=colOf(ev);const top=o.st/60*hh,ht=Math.max(18,(o.et-o.st)/60*hh-2);
+    h+=per[di].map(o=>{const ev=o.ev,c=colOf(ev),u=unseen(ev);const top=o.st/60*hh,ht=Math.max(18,(o.et-o.st)/60*hh-2);
       const pos=isDay?`left:${o.col*ZW+2}px;width:${ZW-6}px`:`left:calc(${o.col/o.n*100}% + 1px);width:calc(${100/o.n}% - 3px)`;
-      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t">${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="k">${esc(kindName(ev.kind))}</span>${esc(ev.title||'（題名なし）')}${ev.names?`<span class="nm">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
+      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
     if(k===T){const now=new Date();h+=`<div class="nowl" style="top:${(now.getHours()*60+now.getMinutes())/60*hh}px"></div>`}
     h+=`</div>`});
   h+=`</div></div></div>`;
@@ -501,12 +527,12 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
 
 /* ---- 年 ---- */
 function rYear(m){const y=pd(U.sel).getFullYear(),T=todayS();const all=occs(`${y}-01-01`,`${y}-12-31`);const cnt={},cols={};
-  for(const o of all){let a=o.sd<`${y}-01-01`?`${y}-01-01`:o.sd;const b=o.ed>`${y}-12-31`?`${y}-12-31`:o.ed;let g=0;
+  const unD=new Set();for(const o of all){if(unseen(o.ev))for(let d=o.sd<`${y}-01-01`?`${y}-01-01`:o.sd,g=0;d<=o.ed&&g<400;d=addS(d,1),g++)unD.add(d);let a=o.sd<`${y}-01-01`?`${y}-01-01`:o.sd;const b=o.ed>`${y}-12-31`?`${y}-12-31`:o.ed;let g=0;
     for(let d=a;d<=b&&g<400;d=addS(d,1),g++){cnt[d]=(cnt[d]||0)+1;const c=colOf(o.ev);(cols[d]??=new Set()).add(c)}}
   let h='';for(let mo=0;mo<12;mo++){const f=new Date(y,mo,1),st=monday(f);
     h+=`<div class="ym"><h3 data-a="toMonth" data-d="${ds(f)}">${mo+1}月</h3><table><tr>${WDM.map(w=>`<th>${w}</th>`).join('')}</tr>`;
     for(let w=0;w<6;w++){h+='<tr>';for(let i=0;i<7;i++){const d=addD(st,w*7+i),k=ds(d),n=cnt[k]||0;
-      const c=[d.getMonth()!==mo?'o':'',k===T?'t':'',k===U.sel?'s':'',i===6||hol(k)?'sun':i===5?'sat':'',n>=4?'h3':n>=2?'h2':n?'h1':''].join(' ');
+      const c=[d.getMonth()!==mo?'o':'',k===T?'t':'',k===U.sel?'s':'',i===6||hol(k)?'sun':i===5?'sat':'',n>=4?'h3':n>=2?'h2':n?'h1':'',unD.has(k)?'un':''].join(' ');
       h+=`<td class="${c}"><span data-a="yday" data-d="${k}" title="${esc((hol(k)?hol(k)+'\n':'')+(n?n+'件':''))}">${d.getDate()}</span>${n&&d.getMonth()===mo?`<b>${[...cols[k]].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</b>`:''}</td>`}h+='</tr>'}
     h+='</table></div>'}
   m.innerHTML=`<div class="yv">${h}</div>`}
@@ -516,40 +542,39 @@ function go(view,d){if(view)U.view=view;if(d)U.sel=d;U.miniM=null;LS.set('view',
 function step(n){const d=pd(U.sel);if(U.view==='day')U.sel=addS(U.sel,n);else if(U.view==='week')U.sel=addS(U.sel,7*n);
   else if(U.view==='month'){const t=new Date(d.getFullYear(),d.getMonth()+n,1),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();U.sel=ds(new Date(t.getFullYear(),t.getMonth(),Math.min(d.getDate(),last)))}
   else U.sel=ds(new Date(d.getFullYear()+n,d.getMonth(),Math.min(d.getDate(),28)));go()}
-const wok=()=>{if(K.mode==='cache'){toast('共有フォルダにつながっていないため、見るだけです。上の「つなぐ」を押してください。',4000);return false}return true};
+const wok=()=>{if(K.mode==='cache'){toast('共有フォルダにつながっていないため、見るだけです。上の「つなぐ」を押してください。',4000);return false}if(K.mode==='folder'&&!K.mark){toast('この共有フォルダには目印がないため、見るだけです。まとめ役が設定で目印を置くと使えます。',4500);return false}return true};
 
 /* ---- 小さな窓（ポップアップ） ---- */
 function showPop(html,x,y){U.popAt=Date.now();const p=$('#pop');p.innerHTML=html;p.style.display='block';const w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';const f=$('input.t,textarea',p);if(f)f.focus();fillImgs(p)}
 function hidePop(){const p=$('#pop');if(p)p.style.display='none';if(U.selKey){U.selKey='';$$('.sel[data-key]').forEach(e=>e.classList.remove('sel'))}U.quick=null}
-function popEvent(o,x,y){const ev=o.ev,c=colOf(ev),can=canEdit(ev);U.selKey=o.key;$$('[data-key]').forEach(e=>e.classList.toggle('sel',e.dataset.key===o.key));
+function popEvent(o,x,y){const ev=o.ev,c=colOf(ev),can=canEdit(ev),u=unseen(ev),rc=(...f)=>rdc(u,...f);U.selKey=o.key;$$('[data-key]').forEach(e=>e.classList.toggle('sel',e.dataset.key===o.key));
   const ed=K.editingBy(ev.id);
   showPop(`<div class="ph">${can?`<button class="ib" data-a="detail" data-key="${o.key}" title="詳細・直す">✏️</button><button class="ib" data-a="delEv" data-key="${o.key}" title="消す">🗑</button>`:`<button class="ib" data-a="detail" data-key="${o.key}" title="詳細">📄</button>`}<button class="ib" data-a="dup" data-key="${o.key}" title="複製">⧉</button><button class="ib" data-a="hidePop" title="閉じる">✕</button></div>
-  <div class="pb"><h3><i style="background:${c}"></i><span>${esc(ev.title||'（題名なし）')}</span></h3>
-  <div class="row"><span>📅</span><span>${periodTxt(ev,o)}${o.fz?'':'　'+timeTxt(ev)}</span></div>
-  ${ev.rr&&ev.rr.freq?`<div class="row"><span>🔁</span><span>${rrTxt(ev.rr)}</span></div>`:''}
-  <div class="row"><span>🏷</span><span>${esc(kindName(ev.kind))}・${CONF[ev.conf]||''}${roleOf(ev.role)?'・記入：'+esc(roleOf(ev.role).name):''}</span></div>
-  ${ev.names?`<div class="row"><span>👤</span><span>${esc(ev.names)}</span></div>`:''}
-  ${ev.note?`<div class="row"><span>📝</span><span class="notefmt">${linkify(ev.note.length>300?ev.note.slice(0,300)+'…':ev.note)}</span></div>`:''}
-  ${(ev.links||[]).length?`<div class="row"><span>🔗</span><span class="links">${ev.links.map(l=>`<div><span class="lk" data-a="openLink" data-u="${esc(l.url)}">${esc(l.label||l.url)}</span></div>`).join('')}</span></div>`:''}
-  ${(ev.images||[]).length?`<div class="row"><span>🖼</span><span class="imgs">${ev.images.slice(0,4).map(i=>`<figure><img data-img="${esc(i)}" data-a="lb"></figure>`).join('')}</span></div>`:''}
+  <div class="pb">${u?`<div class="unw">${u.nw?'🆕 新しく入ったイベントです':'✏️ 前に見たときから変わりました（赤字のところ）'}${ev.upBy||ev.by?`（${esc(ev.upBy||ev.by)}）`:''}</div>`:''}<h3><i style="background:${c}"></i><span class="${rc('title')}">${esc(ev.title||'（題名なし）')}</span></h3>
+  <div class="row"><span>📅</span><span class="${rc('s','e','time','etime')}">${periodTxt(ev,o)}${o.fz?'':'　'+timeTxt(ev)}</span></div>
+  ${ev.rr&&ev.rr.freq?`<div class="row"><span>🔁</span><span class="${rc('rr')}">${rrTxt(ev.rr)}</span></div>`:u&&u.f.has('rr')?`<div class="row"><span>🔁</span><span class="rd">繰り返しをやめました</span></div>`:''}
+  <div class="row"><span>🏷</span><span><span class="${rc('kind')}">${esc(kindName(ev.kind))}</span>・<span class="${rc('conf')}">${CONF[ev.conf]||''}</span></span></div>
+  ${writerOf(ev)?`<div class="row"><span>✍</span><span class="${rc('writer')}">記入者：${esc(writerOf(ev))}</span></div>`:''}
+  ${ev.names?`<div class="row"><span>👤</span><span class="${rc('names')}">${esc(ev.names)}</span></div>`:''}
+  ${ev.note?`<div class="row"><span>📝</span><span class="notefmt${rc('note')}">${linkify(ev.note.length>300?ev.note.slice(0,300)+'…':ev.note)}</span></div>`:''}
+  ${(ev.links||[]).length?`<div class="row"><span>🔗</span><span class="links${rc('links')}">${ev.links.map(l=>`<div><span class="lk" data-a="openLink" data-u="${esc(l.url)}">${esc(l.label||l.url)}</span></div>`).join('')}</span></div>`:''}
+  ${(ev.images||[]).length?`<div class="row"><span>🖼</span><span class="imgs${rc('images')}">${ev.images.slice(0,4).map(i=>`<figure><img data-img="${esc(i)}" data-a="lb"></figure>`).join('')}</span></div>`:''}
   ${ed.length?`<div class="warn">${esc(ed.join('・'))}さんが編集中です</div>`:''}
-  <div class="meta">${ev.by?`書いた人：${esc(ev.by)}`:''}${ev.upBy&&ev.upBy!==ev.by?`　直した人：${esc(ev.upBy)}`:''}${ev.updatedAt?`　${new Date(ev.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}</div></div>`,x,y)}
+  <div class="meta">${ev.updatedAt?`更新 ${new Date(ev.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}</div></div>`,x,y);if(u){seenMark(ev.id);U._wkKeep=true;render()}}
 /* すぐ作る（題名と種類だけ） */
 function popQuick(q,x,y){if(!wok())return;U.quick=q;const S=SET();const kd=kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id;
   const when=q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`;
   showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb">
   <input class="t" id="qTitle" placeholder="題名を入れて Enter" autocomplete="off">
   <div class="row" style="margin-top:8px"><span>📅</span><span>${when}${q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日'}</span></div>
-  <div class="row"><span>🏷</span><select id="qKind">${S.kinds.map(k=>`<option value="${k.id}" ${k.id===kd?'selected':''}>${esc(k.name)}</option>`).join('')}</select>
-   <select id="qRole">${S.roles.map(r=>`<option value="${r.id}" ${r.id===U.role?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+  <div class="row"><span>🏷</span><select id="qKind">${S.kinds.map(k=>`<option value="${k.id}" ${k.id===kd?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-a="quickMore">詳しく書く</button><button class="btn pri" data-a="quickSave">保存</button></div></div>`,x,y)}
-function quickDraft(){const q=U.quick;const kd=$('#qKind').value,rl=$('#qRole').value;U.kind=kd;U.role=rl;LS.set('kind',kd);LS.set('role',rl);
-  const D={id:K.rid('e'),kind:kd,role:rl,title:$('#qTitle').value.trim(),names:'',s:dE(q.sd),e:dE(q.ed),time:q.st!=null?m4(q.st):'',etime:q.st!=null?m4(q.et):'',conf:'ok',note:'',links:[],images:[]};
+function quickDraft(){const q=U.quick;const kd=$('#qKind').value;U.kind=kd;LS.set('kind',kd);
+  const D={id:K.rid('e'),kind:kd,writer:'',writerId:'',title:$('#qTitle').value.trim(),names:'',s:dE(q.sd),e:dE(q.ed),time:q.st!=null?m4(q.st):'',etime:q.st!=null?m4(q.et):'',conf:'ok',note:'',links:[],images:[]};
   const k=kindOf(kd);if(k&&k.show&&!k.show.board)D.show={board:true};return D}
-function popDay(d,x,y){const list=occs(d,d).sort(occSort);const ns=[...K.notes.values()].filter(n=>n.date===d);
+function popDay(d,x,y){const list=occs(d,d).sort(occSort);
   showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><h3>${mdw(d)}${hol(d)?` <small style="color:#d93025">${esc(hol(d))}</small>`:''}</h3><div class="lst">
-  ${ns.map(n=>`<div data-note="${n.id}" data-a="noteOpen" data-id="${n.id}" style="background:${n.color||'#fff8c5'}">📌 ${esc(n.text.split('\n')[0])}</div>`).join('')}
   ${list.map(o=>`<div data-a="pickOcc" data-key="${o.key}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${colOf(o.ev)};margin-right:6px"></i>${o.fz?'':tmin(o.ev.time)!=null?mtxt(tmin(o.ev.time))+' ':''}${esc(o.ev.title||'（題名なし）')} <small class="hint">${esc(kindName(o.ev.kind))}${o.ev.names?'・'+esc(o.ev.names):''}</small></div>`).join('')||'<div class="hint">イベントはありません</div>'}</div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="toWeekD" data-d="${d}">週で見る</button><button class="btn sm" data-a="quick" data-d="${d}">＋作る</button></div></div>`,x,y)}
 
@@ -558,7 +583,7 @@ let DR=null;
 function cellAt(x,y){for(const el of document.elementsFromPoint(x,y)){if(el.matches('.mc[data-d]'))return{t:'mc',d:el.dataset.d,el};if(el.matches('.wadin .cols>div[data-d]'))return{t:'ad',d:el.dataset.d,el};if(el.matches('.wcol[data-d]'))return{t:'col',d:el.dataset.d,el};if(el.matches('.wdhd[data-d]'))return{t:'hd',d:el.dataset.d,el}}return null}
 const snapM=(col,y)=>{const r=col.getBoundingClientRect();return Math.max(0,Math.min(24*60,Math.round((y-r.top)/HH()*60/15)*15))};
 function ghostCells(a,b){$$('.gh').forEach(e=>e.classList.remove('gh'));if(!a)return;const[x,y]=a<=b?[a,b]:[b,a];$$('.mc[data-d],.wadin .cols>div[data-d]').forEach(e=>{if(e.dataset.d>=x&&e.dataset.d<=y)e.classList.add('gh')})}
-document.addEventListener('pointerdown',e=>{if(e.button!==0||!e.target.closest('#view'))return;hideRes();
+document.addEventListener('pointerdown',e=>{if(e.button!==0||!e.target.closest('#view,#nlay'))return;hideRes();
   const bar=e.target.closest('[data-key]'),note=e.target.closest('[data-note]');
   if(e.target.closest('button,[data-a]:not(.wdhd)'))return;
   const c=cellAt(e.clientX,e.clientY);const base={x:e.clientX,y:e.clientY,moved:false,c0:c};
@@ -579,7 +604,7 @@ document.addEventListener('pointermove',e=>{if(!DR)return;if(!DR.moved&&Math.hyp
   else if(DR.t==='move'&&DR.timed){const dy=e.clientY-DR.y;const dm=Math.round(dy/HH()*60/15)*15;let st=Math.max(0,Math.min(24*60-15,DR.o.st+dm));DR.st=st;
     DR.el.style.top=st/60*HH()+'px';if(c&&c.t==='col'&&c.el!==DR.el.parentElement){c.el.appendChild(DR.el);DR.el.style.left='2px';DR.el.style.width='calc(100% - 6px)'}DR.d=(DR.el.parentElement.dataset.d)}
   else if(DR.t==='resize'){const dy=e.clientY-DR.y;const dm=Math.round(dy/HH()*60/15)*15;const et=Math.max(DR.o.st+15,Math.min(24*60,DR.o.et+dm));DR.et=et;DR.el.style.height=((et-DR.o.st)/60*HH()-2)+'px';$('.t',DR.el).textContent=`${mtxt(DR.o.st)}〜${mtxt(et)}`}
-  else if(DR.t==='note'){if(c)ghostCells(c.d,c.d);DR.to=c&&c.d}});
+  else if(DR.t==='note')noteDrag(DR,e)});
 document.addEventListener('pointerup',async e=>{const d=DR;DR=null;if(!d)return;ghostCells();$$('.drag').forEach(x=>x.classList.remove('drag'));$$('#view .ghost').forEach(g=>g.remove());
   if(!d.moved){/* ただのクリック */
     if(d.t==='range'){if(d.c0.t==='mc'){go('week',d.a);return}popQuick({sd:d.a,ed:d.a},e.clientX,e.clientY);return}
@@ -588,7 +613,7 @@ document.addEventListener('pointerup',async e=>{const d=DR;DR=null;if(!d)return;
     if(d.t==='move'||d.t==='resize'){popEvent(d.o,e.clientX+8,e.clientY+8);return}return}
   if(d.t==='range'){const[a,b]=d.a<=d.b?[d.a,d.b]:[d.b,d.a];popQuick({sd:a,ed:b},e.clientX,e.clientY);return}
   if(d.t==='create'){const a=Math.min(d.m0,d.m1),b=Math.max(d.m0+15,d.m1);popQuick({sd:d.d,ed:d.d,st:a,et:b},e.clientX,e.clientY);return}
-  if(d.t==='note'){if(d.to){const n=K.notes.get(d.id);if(!n)return;if(!canEdit(n)){toast(denyTxt(n));render();return}if(!wok())return;n.date=d.to;await K.putNote({...n});render()}return}
+  if(d.t==='note'){await noteDrop(d);return}
   const o=d.o,ev=o.ev;U._wkKeep=true;
   if(!canEdit(ev)){toast(denyTxt(ev));render();return}if(!wok()){render();return}
   if(o.fz){toast('日があいまい（上旬など）なイベントは、詳細で期間を直してください。');render();return}
@@ -627,17 +652,6 @@ async function delOcc(o){const ev=K.events.get(o.ev.id);if(!ev)return;if(!canEdi
   else if(!confirm(`「${ev.title||'（題名なし）'}」を消しますか。\n（30日間は設定の「データ」から戻せます）`))return;
   await K.delEvent(ev.id);toast('消しました（設定の「データ」から30日間もどせます）');return true}
 
-/* ---- 付箋（日に貼る短いメモ） ---- */
-function openNote(id,x,y,date){const n=id?K.notes.get(id):{id:'',date:date||U.sel,text:'',color:'#fff8c5'};if(!n)return;const can=canEdit(n);
-  const NC=['#fff8c5','#fde2e4','#dbeafe','#dcfce7','#ede9fe'];U.note={...n};
-  showPop(`<div class="ph">${id&&can?`<button class="ib" data-a="noteDel" data-id="${id}" title="はがす">🗑</button>`:''}<button class="ib" data-a="hidePop">✕</button></div><div class="pb">
-  <div class="row"><span>📌</span><input type="date" id="nDate" value="${n.date}" ${can?'':'disabled'}></div>
-  <textarea id="nText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px;background:${n.color}" ${can?'':'disabled'} placeholder="付箋に書くこと">${esc(n.text)}</textarea>
-  <div class="cols" style="margin:6px 0">${NC.map(c=>`<b class="${c===n.color?'on':''}" style="background:${c};border-color:${c===n.color?'#202124':'#ccc'}" data-a="noteCol" data-c="${c}"></b>`).join('')}</div>
-  ${n.text?`<div class="notefmt hint">${linkify(n.text)}</div>`:''}
-  ${n.by?`<div class="meta">${esc(n.by)}さん</div>`:''}
-  ${can?`<div style="display:flex;justify-content:flex-end"><button class="btn pri" data-a="noteSave">貼る</button></div>`:`<div class="hint">${denyTxt(n)}</div>`}</div>`,x,y)}
-
 /* ---- 検索 ---- */
 function hideRes(){const r=$('#qres');if(r)r.style.display='none'}
 function search(q){const r=$('#qres');q=q.trim().toLowerCase();if(!q){hideRes();return}const T=todayS();
@@ -650,7 +664,7 @@ function search(q){const r=$('#qres');q=q.trim().toLowerCase();if(!q){hideRes();
 function openDetail(o,D){hidePop();const isNew=!o;const ev=o?K.events.get(o.ev.id)||o.ev:null;
   if(!D){D=JSON.parse(JSON.stringify(ev));if(o.rdate){D.s=dE(o.sd);D.e=dE(o.ed)}}
   D.links??=[];D.images??=[];syncPeopleFromNames(D);
-  U.det={o,D,base:ev?ev.updatedAt:0,dirty:isNew,isNew,orig:ev?JSON.stringify(ev):''};
+  U.det={o,D,base:ev?ev.updatedAt:0,dirty:isNew,isNew,orig:ev?JSON.stringify(ev):'',chg:ev?unseen(ev):null};if(ev&&U.det.chg){seenMark(ev.id);U._wkKeep=true;render()}
   K.setEditing(ev?ev.id:'');$('#det').style.display='flex';rDetail()}
 function closeDetail(force){const t=U.det;if(!t)return true;if(!force&&t.dirty&&!t.isNew&&!confirm('保存していない変更があります。捨てて閉じますか。'))return false;
   U.det=null;$('#det').style.display='none';K.setEditing('');return true}
@@ -661,11 +675,12 @@ function rDetail(){const t=U.det;if(!t)return;const D=t.D,ev=t.o?K.events.get(t.
   let h=`<div class="dh"><h3>${t.isNew?'イベントを作る':can?'イベントの詳細・直す':'イベントの詳細'}</h3>${ev&&t.o.rdate?'<span class="chip">繰り返しの1回</span>':''}${D.rid?'<span class="chip">この回だけ直したもの</span>':''}<button class="ib" data-a="detClose" title="閉じる">✕</button></div><div class="db">`;
   if(ed.length)h+=`<div class="warn">✏️ ${esc(ed.join('・'))}さんがこのイベントを編集中です。保存がぶつかったら、どちらにするか聞きます。</div>`;
   if(changedRemote)h+=`<div class="warn">開いた後で ${esc(ev.upBy||'だれか')}さんが直しました。<button class="btn sm" data-a="detReload">最新を読み込む</button></div>`;
+  if(t.chg)h+=`<div class="unw">${t.chg.nw?'🆕 新しく入ったイベントです':'✏️ 前に見たときから変わったところを赤で示しています'}</div>`;
   if(!can)h+=`<div class="info">${denyTxt(ev||D)}</div>`;
   h+=`<input class="ttl2" data-f="title" value="${esc(D.title)}" placeholder="題名" ${dis}>`;
   h+=`<div class="fr"><label>種類</label><select data-f="kind" ${dis}>${S.kinds.map(k=>`<option value="${k.id}" ${k.id===D.kind?'selected':''}>${esc(k.name)}</option>`).join('')}</select>
-    <span class="fl" style="width:auto">確度</span><select data-f="conf" ${dis}>${Object.entries(CONF).map(([k,v])=>`<option value="${k}" ${k===D.conf?'selected':''}>${v}</option>`).join('')}</select>
-    <span class="fl" style="width:auto">記入者の立場</span><select data-f="role" ${dis}>${S.roles.map(r=>`<option value="${r.id}" ${r.id===D.role?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>`;
+    <span class="fl" style="width:auto">確度</span><select data-f="conf" ${dis}>${Object.entries(CONF).map(([k,v])=>`<option value="${k}" ${k===D.conf?'selected':''}>${v}</option>`).join('')}</select></div>`;
+  h+=writerField(D,can);
   h+=peopleField(D,can);
   const dIn=(f,e)=>e.p==='d'?`<input type="date" class="t" data-f="${f}d" value="${eDate(e)}" ${dis}>`:`<input type="month" class="t" data-f="${f}m" value="${e.m}" ${dis}>`;
   h+=`<div class="fr"><label>はじめ</label>${precSel('sp',D.s.p).replace('<select','<select '+dis)}${dIn('s',D.s)}</div>`;
@@ -684,16 +699,17 @@ function rDetail(){const t=U.det;if(!t)return;const D=t.D,ev=t.o?K.events.get(t.
     ${can?`<button class="btn sm" data-a="lkAdd">＋リンク</button>`:''}${!D.links.length&&!can?'<span class="hint">なし</span>':''}</div></div>`;
   h+=`<div class="fr" style="align-items:flex-start"><label>画像</label><div style="flex:1"><div class="imgs">${D.images.map((id,i)=>`<figure><img data-img="${esc(id)}" data-a="lb">${can?`<b data-a="imgDel" data-i="${i}" title="はずす">×</b>`:''}</figure>`).join('')}</div>
     ${can?`<div class="paste" tabindex="0" id="pasteZone">ここをクリックして Ctrl+V で画像を貼り付け、またはファイルをここへドロップ<br><button class="btn sm" data-a="imgPick" style="margin-top:6px">画像を選ぶ</button></div>`:''}</div></div>`;
-  if(ev)h+=`<div class="meta">書いた人：${esc(ev.by||'？')}　${ev.createdAt?new Date(ev.createdAt).toLocaleString('ja-JP'):''}<br>最後に直した人：${esc(ev.upBy||'？')}${ev.byApp==='kunrenbusan'?'（訓練部さん）':''}　${ev.updatedAt?new Date(ev.updatedAt).toLocaleString('ja-JP'):''}</div>`;
+  if(ev)h+=`<div class="meta">記入者：${esc(writerOf(ev)||'？')}　${ev.createdAt?new Date(ev.createdAt).toLocaleString('ja-JP'):''}<br>最後に直した人：${esc(ev.upBy||'？')}${ev.byApp==='kunrenbusan'?'（訓練部さん）':''}　${ev.updatedAt?new Date(ev.updatedAt).toLocaleString('ja-JP'):''}</div>`;
   h+=`</div><div class="df">${can?`<button class="btn pri" data-a="detSave">保存</button>`:''}<button class="btn" data-a="detClose">閉じる</button><span class="sp"></span>${ev?`<button class="btn" data-a="dup" data-key="${t.o.key}">複製</button>`:''}${ev&&can?`<button class="btn dng" data-a="detDel">消す</button>`:''}</div>`;
-  const d=$('#det');const sc=$('.db',d)?.scrollTop||0;d.innerHTML=h;$('.db',d).scrollTop=sc;fillImgs(d)}
+  const d=$('#det');const sc=$('.db',d)?.scrollTop||0;d.innerHTML=h;$('.db',d).scrollTop=sc;fillImgs(d);detMarkChg();saveHi()}
 /* 入力を下書きへ */
 function detInput(e,isChange){const t=U.det;if(!t)return;const el=e.target,f=el.dataset.f;if(!f)return;const D=t.D;t.dirty=true;const v=el.value;let re=false;
   const fixEnd=()=>{if(eDate(D.e,true)<eDate(D.s)){D.e={...D.s}}};
   switch(f){case'title':case'names':D[f]=v;break;
     case'note':{D.note=v;const pv=$('#notePv');if(pv)pv.innerHTML=LINK_RE.test(v)?linkify(v):'';LINK_RE.lastIndex=0;break}
     case'kind':{const was=shown(D,'board');D.kind=v;if(was&&!shown(D,'board'))(D.show??={}).board=true;re=true;break}
-    case'conf':case'role':D[f]=v;break;
+    case'conf':D[f]=v;break;
+    case'writer':{D.writer=v.trim();const p=PEOPLE().find(x=>x.name===D.writer||pDisp(x)===D.writer);D.writerId=p?p.id:'';if(D.writer)delete D.role;break}
     case'extra':D.extra=v;D.names=namesOf(D);break;
     case'pOne':{const s=new Set(D.people||[]);el.checked?s.add(el.dataset.id):s.delete(el.dataset.id);pSet([...s]);return}
     case'pGroup':{const s=new Set(D.people||[]);PEOPLE().filter(p=>p.active!==false&&(p.unit||'（所属なし）')===el.dataset.u).forEach(p=>el.checked?s.add(p.id):s.delete(p.id));pSet([...s]);return}
@@ -716,7 +732,7 @@ async function detSave(){const t=U.det;if(!t)return;if(!wok())return;const D=t.D
   D.links=D.links.filter(l=>l.url);if(PEOPLE().length)D.names=namesOf(D);if(tmin(D.time)!=null&&tmin(D.etime)!=null&&tmin(D.etime)<=tmin(D.time))D.etime='';
   if(!D.title&&!D.names&&!D.note){toast('題名を入れてください');return}
   const r=t.isNew?await put(D):await saveDraft(t.o,D);
-  if(r===true){U.kind=D.kind;U.role=D.role;LS.set('kind',D.kind);LS.set('role',D.role);closeDetail(true);toast('保存しました');render()}
+  if(r===true){U.kind=D.kind;LS.set('kind',D.kind);closeDetail(true);toast('保存しました');render()}
   else if(r==='theirs'){const ev=K.events.get(D.id);openDetail(findOcc(ev.id)||{ev,key:ev.id,sd:eDate(ev.s),ed:eDate(ev.e,true)});render()}}
 async function addImages(files){const t=U.det;if(!t||!files.length)return;if(!wok())return;
   for(const f of files){if(!/^image\//.test(f.type))continue;const b=await shrink(f);const id=await K.putImage(b);t.D.images.push(id);t.dirty=true}
@@ -727,57 +743,56 @@ async function addImages(files){const t=U.det;if(!t||!files.length)return;if(!wo
 function openSettings(tab){U.stab=tab||U.stab||'base';let m=$('#setm');if(!m){m=document.createElement('div');m.id='setm';m.className='modal';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)closeSettings()})}rSettings()}
 function closeSettings(){$('#setm')?.remove();render()}
 async function rSettings(){const m=$('#setm');if(!m)return;const tb=U.stab,S=SET();
-  const T=[['base','共同編集・名前'],['kinds','種類'],['roles','記入者の立場'],['people','人'],['sb','ScheduleBoard'],['data','データ・ゴミ箱']];
+  const T=[['base','共同編集・名前'],['kinds','種類'],['people','人'],['sb','ScheduleBoard'],['data','データ・ゴミ箱']];
   let b='';
   if(tb==='base'){const ai=K.mode==='folder'?await K.adminInfo().catch(()=>null):null;const dir=await META.get('dir');
     b+=`<div class="fr"><label>自分の名前</label><input class="t" id="sName" value="${esc(K.name)}" placeholder="例：山本"><button class="btn" data-a="sName">決める</button><span class="hint">イベントの「書いた人」になります。直す・消すのは書いた本人とまとめ役だけです。</span></div>`;
-    b+=`<h4>共同編集フォルダ</h4><div class="info">共有ドライブのフォルダを選ぶと、そのフォルダを選んだ人どうしで同じボードを使えます（Chrome・Edge）。訓練部さんも同じフォルダを選ぶと、イベントが行き来します。</div>`;
+    b+=`<h4>共同編集フォルダ</h4><div class="info">まとめ役が決めた共有フォルダ（目印「${KBE.MARK}」が入っているフォルダ）だけを選べます。上の階層のフォルダを選んでも、下の階層から目印のあるフォルダを自動で探します（Chrome・Edge）。訓練部さんも同じフォルダを選ぶと、イベントが行き来します。</div>`;
     b+=`<div class="fr"><label>いま</label><b>${K.mode==='folder'?'共有フォルダ「'+esc(K.store.name)+'」':K.mode==='cache'?'共有フォルダにつながっていません（最後に読んだ内容を表示中）':'このPCだけ（ブラウザの中）'}</b></div>`;
     b+=`<div class="fr"><label></label><button class="btn pri" data-a="pickDir">共有フォルダを選ぶ</button>${dir&&K.mode!=='folder'?`<button class="btn" data-a="reconnect">「${esc(dir.name)}」につなぐ</button>`:''}${K.mode!=='local'?`<button class="btn" data-a="useLocal">このPCだけで使う</button>`:''}</div>`;
-    if(K.mode==='folder'){b+=`<h4>まとめ役</h4>`;
+    if(K.mode==='folder')b+=K.mark?`<div class="fr"><label>目印</label><span>「${esc(K.mark.name)}」<span class="hint">（${esc(K.mark.by||'')}さんが ${new Date(K.mark.at).toLocaleDateString('ja-JP')} に決めた共有フォルダ）</span></span></div>`
+      :`<div class="warn">このフォルダには目印がないため、見るだけです。${K.admin?`<button class="btn sm pri" data-a="placeMark">ここを共有フォルダに決める（目印を置く）</button>`:'まとめ役が合言葉で入り、目印を置くと使えるようになります。'}</div>`;
+    if(K.mode==='folder'){b+=`<h4>まとめ役</h4><div class="hint" style="margin-bottom:4px">種類・色・記入者・人・ScheduleBoard・データの設定は、まとめ役だけが変えられます。</div>`;
       if(K.admin)b+=`<div class="info">まとめ役で入っています。ほかの人のイベントも直せます。</div><div class="fr"><label>新しい合言葉</label><input type="password" class="t" id="sPw"><button class="btn" data-a="setPw">変える</button><button class="btn" data-a="logout">まとめ役をやめる</button></div>`;
       else if(ai)b+=`<div class="fr"><label>合言葉</label><input type="password" class="t" id="sPw"><button class="btn" data-a="login">まとめ役で入る</button><span class="hint">決めた人：${esc(ai.by||'')}</span></div>`;
       else b+=`<div class="fr"><label>合言葉</label><input type="password" class="t" id="sPw" placeholder="まだ決まっていません"><button class="btn" data-a="setPw">決めてまとめ役になる</button></div>`;
       b+=`<h4>いまつないでいる人</h4><div>${[...K.presence.values()].map(p=>`<span class="chip" style="margin:2px">${esc(p.name||'（名前なし）')}${p.app==='kunrenbusan'?'（訓練部さん）':''}${p.editing?'・編集中':''}</span>`).join('')||'<span class="hint">自分だけ</span>'}</div>`}}
   else if(tb==='kinds'){b+=`<div class="info">種類ごとに、どの画面へ出すかの初期値を決めます（イベントごとにも変えられます）。「週間での置き場所」は訓練部さんの週間計画で、イベント欄に出すか出張者欄に出すかです。</div>
-    <table class="st"><tr><th>並び</th><th>名前</th><th>週間での置き場所</th>${SHOWV.map(([v,n])=>`<th class="c">${n}</th>`).join('')}<th>件数</th><th></th></tr>`;
+    <table class="st"><tr><th>並び</th><th>名前</th><th>背景色</th><th>週間での置き場所</th>${SHOWV.map(([v,n])=>`<th class="c">${n}</th>`).join('')}<th>件数</th><th></th></tr>`;
     const used={};K.events.forEach(e=>used[e.kind]=(used[e.kind]||0)+1);
     S.kinds.forEach((k,i)=>{b+=`<tr><td class="c"><button class="btn sm" data-a="kUp" data-i="${i}" ${i?'':'disabled'}>↑</button><button class="btn sm" data-a="kDn" data-i="${i}" ${i<S.kinds.length-1?'':'disabled'}>↓</button></td><td><input class="t" data-s="kName" data-i="${i}" value="${esc(k.name)}"></td>
+      <td><span class="cols">${KCOL.map(c=>`<b class="${c===kindCol(k)?'on':''}" style="background:${c}" data-a="kCol" data-i="${i}" data-c="${c}"></b>`).join('')}<input type="color" data-s="kColX" data-i="${i}" value="${kindCol(k)}"></span></td>
       <td><select data-s="kPlace" data-i="${i}"><option value="ev" ${k.place!=='trip'?'selected':''}>イベント欄</option><option value="trip" ${k.place==='trip'?'selected':''}>出張者欄</option></select></td>
       ${SHOWV.map(([v])=>`<td class="c"><input type="checkbox" data-s="kShow" data-i="${i}" data-v="${v}" ${k.show&&k.show[v]?'checked':''}></td>`).join('')}<td class="c">${used[k.id]||0}</td><td><button class="btn sm dng" data-a="kDel" data-i="${i}">消す</button></td></tr>`});
     b+=`</table><div class="fr"><input class="t" id="kNew" placeholder="新しい種類の名前"><button class="btn" data-a="kAdd">＋追加</button></div>`}
-  else if(tb==='roles'){b+=`<div class="info">イベントの線の色は、書いた人の立場で決まります。左の凡例に出ます。</div><table class="st"><tr><th>並び</th><th>名前</th><th>色</th><th></th></tr>`;
-    S.roles.forEach((r,i)=>{b+=`<tr><td class="c"><button class="btn sm" data-a="rUp" data-i="${i}" ${i?'':'disabled'}>↑</button><button class="btn sm" data-a="rDn" data-i="${i}" ${i<S.roles.length-1?'':'disabled'}>↓</button></td><td><input class="t" data-s="rName" data-i="${i}" value="${esc(r.name)}"></td>
-      <td><span class="cols">${COLORS.map(c=>`<b class="${c===r.color?'on':''}" style="background:${c}" data-a="rCol" data-i="${i}" data-c="${c}"></b>`).join('')}<input type="color" data-s="rColX" data-i="${i}" value="${r.color}"></span></td><td><button class="btn sm dng" data-a="rDel" data-i="${i}">消す</button></td></tr>`});
-    b+=`</table><div class="fr"><input class="t" id="rNew" placeholder="新しい立場の名前"><button class="btn" data-a="rAdd">＋追加</button></div>`}
   else if(tb==='people'){const P=PEOPLE();const act=P.filter(p=>p.active!==false).length;
     b+=`<div class="info">イベントの「人」は、この一覧から選びます。MRK の保存データ（MRK_データ.json）を読み込むと、名前・ふりがな・階級・所属・役割が入ります。2回目からは同じ人（MRK の番号）を上書きし、MRK にいなくなった人は「在籍していない」にします（消しません）。</div>
     <div class="fr"><button class="btn pri" data-a="impMrk">MRK の保存データから読み込む</button><span class="hint">在籍 ${act} 人${P.length>act?`・在籍していない ${P.length-act} 人`:''}</span><span class="sp"></span><input class="t" id="pFlt" placeholder="一覧を絞る" value="${esc(U.pFlt||'')}"></div>
-    <table class="st"><tr><th>名前</th><th>ふりがな</th><th>階級</th><th>所属</th><th>役割</th><th>表示</th><th class="c">在籍</th><th></th></tr>${P.map((p,i)=>pMatch(p,U.pFlt||'')?`<tr style="${p.active===false?'color:#9aa0a6':''}"><td><input class="t" data-s="pName" data-i="${i}" value="${esc(p.name)}" style="width:110px"></td><td><input class="t" data-s="pKana" data-i="${i}" value="${esc(p.kana||'')}" style="width:120px"></td><td><input class="t" data-s="pRank" data-i="${i}" value="${esc(p.rank||'')}" style="width:80px"></td><td><input class="t" data-s="pUnit" data-i="${i}" value="${esc(p.unit||'')}" style="width:120px"></td><td><input class="t" data-s="pRole" data-i="${i}" value="${esc((p.role||[]).join('・'))}" style="width:100px"></td><td>${esc(pDisp(p))}</td><td class="c"><input type="checkbox" data-s="pAct" data-i="${i}" ${p.active!==false?'checked':''}></td><td>${p.src==='mrk'?'<span class="hint">MRK</span>':`<button class="btn sm dng" data-a="pRm" data-i="${i}">消す</button>`}</td></tr>`:'').join('')}</table>
-    <div class="fr"><input class="t" id="pNew" placeholder="手で足す人の名前（例：山田 太郎）"><button class="btn" data-a="pNew">＋追加</button><span class="hint">MRK にいない人だけ手で足してください（ふだんは MRK から読み込みます）。</span></div>`}
+    ${pAddRow()}
+    <table class="st"><tr><th>名前</th><th>ふりがな</th><th>階級</th><th>所属</th><th>役割</th><th>表示</th><th class="c">在籍</th><th></th></tr>${P.map((p,i)=>pMatch(p,U.pFlt||'')?`<tr id="${p.id===U.pNewId?'pNewRow':''}" style="${p.active===false?'color:#9aa0a6':''}${p.id===U.pNewId?';background:#e6f4ea':''}"><td><input class="t" data-s="pName" data-i="${i}" value="${esc(p.name)}" style="width:110px"></td><td><input class="t" data-s="pKana" data-i="${i}" value="${esc(p.kana||'')}" style="width:120px"></td><td><input class="t" data-s="pRank" data-i="${i}" value="${esc(p.rank||'')}" style="width:80px"></td><td><input class="t" data-s="pUnit" data-i="${i}" value="${esc(p.unit||'')}" style="width:120px"></td><td><input class="t" data-s="pRole" data-i="${i}" value="${esc((p.role||[]).join('・'))}" style="width:100px"></td><td>${esc(pDisp(p))}</td><td class="c"><input type="checkbox" data-s="pAct" data-i="${i}" ${p.active!==false?'checked':''}></td><td>${p.src==='mrk'?'<span class="hint">MRK</span>':`<button class="btn sm dng" data-a="pRm" data-i="${i}">消す</button>`}</td></tr>`:'').join('')}</table>`}
   else if(tb==='sb'){const h=await META.get('sbdir');const st=LS.get('sbLast',null);
     b+=`<div class="info">「出す画面」で ScheduleBoard にチェックが入ったイベント（昨日〜30日先）を、ScheduleBoard の共同編集フォルダの「共有ボード／メモ」に書き込みます。ScheduleBoard 側では、右の共有ボードにメモとして出ます（書いた人＝訓練部ボード）。ボードで直したり消したりすると、メモも直ります。</div>
     <div class="fr"><label>フォルダ</label><b>${h?esc(h.name):'まだ選んでいません'}</b><button class="btn" data-a="sbPick">ScheduleBoard の共同編集フォルダを選ぶ</button>${h?`<button class="btn" data-a="sbNow">いま書き込む</button><button class="btn dng" data-a="sbOff">やめる</button>`:''}</div>
     ${st?`<div class="hint">最後に書き込んだ日時：${new Date(st.at).toLocaleString('ja-JP')}　メモ ${st.n} 件${st.err?'　<b style="color:#c5221f">'+esc(st.err)+'</b>':''}</div>`:''}`}
   else if(tb==='data'){b+=`<h4>取り込み</h4><div class="fr"><button class="btn" data-a="impKm">勤務割の保存データ（.json）から出張・行事を取り込む</button></div><div class="fr"><button class="btn" data-a="impKb">訓練部さんのバックアップ（.json）から取り込む</button><button class="btn" data-a="impMe">このボードの書き出し（.json）から取り込む</button></div>
-    <div class="hint">訓練部さんの「ボード」に入っているイベント・種類・記入者の立場を取り込みます。同じイベント（同じ番号）は新しい方が残ります。</div>
+    <div class="hint">訓練部さんの「ボード」に入っているイベント・種類・記入者を取り込みます。同じイベント（同じ番号）は新しい方が残ります。</div>
     <h4>書き出し</h4><div class="fr"><button class="btn" data-a="expMe">全部を .json に書き出す</button><span class="hint">イベント ${K.events.size} 件・付箋 ${K.notes.size} 件</span></div>
     <h4>消したイベント（30日間もどせます）</h4><div id="trashL" class="hint">読み込み中…</div>
     ${K.mode==='folder'?`<h4>整える</h4><div class="fr"><button class="btn" data-a="reloadAll">全部を読み直す</button><button class="btn" data-a="imgClean">使っていない画像を消す</button></div>`:''}`}
-  m.innerHTML=`<div class="box"><div class="mh"><h3>⚙ 設定</h3><button class="ib" data-a="setClose">✕</button></div><div class="mb"><div class="tabs">${T.map(([k,n])=>`<button data-a="stab" data-v="${k}" class="${k===tb?'on':''}">${n}</button>`).join('')}</div>${b}</div></div>`;
+  if(tb!=='base'&&!canSet())b=`<div class="warn">🔒 設定はまとめ役だけが変えられます。まとめ役は「共同編集・名前」で合言葉を入れてください。${tb==='people'?'（一覧にない人を足すことはだれでもできます）':''}</div>${tb==='people'?pAddRow():''}<fieldset class="sf" disabled>${b}</fieldset>`;
+  m.innerHTML=`<div class="box"><div class="mh"><h3>⚙ 設定</h3><button class="ib" data-a="setClose">✕</button></div><div class="mb"><div class="tabs">${T.map(([k,n])=>`<button data-a="stab" data-v="${k}" class="${k===tb?'on':''}">${k!=='base'&&!canSet()?'🔒 ':''}${n}</button>`).join('')}</div>${b}</div></div>`;
   if(tb==='data'){const tr=await K.trash().catch(()=>[]);const el=$('#trashL');if(el)el.innerHTML=tr.length?`<table class="st"><tr><th>消した日時</th><th>消した人</th><th>イベント</th><th></th></tr>${tr.map(j=>`<tr><td>${new Date(j.deletedAt).toLocaleString('ja-JP')}</td><td>${esc(j.by||'')}</td><td>${esc(j.o.title||'（題名なし）')}　<small class="hint">${periodTxt(j.o)}</small></td><td><button class="btn sm" data-a="restore" data-id="${j.o.id}">もどす</button></td></tr>`).join('')}</table>`:'ありません'}}
-let setT;function saveSet(fn){if(!wok())return;const S=JSON.parse(JSON.stringify(SET()));fn(S);K.settings={...(K.settings||{}),...S};if($('#setm'))rSettings();renderSide();clearTimeout(setT);setT=setTimeout(()=>K.putSettings({...K.settings}),400)}
+let setT;function saveSet(fn){if(!wok())return;if(!canSet()){toast('設定はまとめ役だけが変えられます');rSettings();return}const S=JSON.parse(JSON.stringify(SET()));S.kinds.forEach((k,i)=>{if(!k.color)k.color=KCOL[i%KCOL.length]});fn(S);K.settings={...(K.settings||{}),...S};if($('#setm'))rSettings();U._wkKeep=true;render();clearTimeout(setT);setT=setTimeout(()=>K.putSettings({...K.settings}),400)}
 
 /* ---- 共有フォルダにつなぐ ---- */
-async function connectDir(h,ask){try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
+async function connectDir(h,ask,setup){try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
+    const mk=await KBE.readMark(h);if(!mk&&!setup){toast(`「${h.name}」には共有フォルダの目印がありません。まとめ役が決めた共有フォルダを選んでください。`,5000);return false}if(mk&&!await switchOk(`「${mk.name}」に切り替える`,mk.id))return false;
     const local=K.mode==='local'?[...K.events.values()]:[];
     await K.useFolder(h);await META.set('dir',h);$('#banner').style.display='none';
     if(!K.name)askName();
     if(local.length&&!K.events.size&&confirm(`このPCに入っているイベント ${local.length} 件を、共有フォルダへ移しますか。`))await K.putEvents(local.map(o=>({...o})));
-    saveCache();render();toast(`共有フォルダ「${h.name}」につなぎました`);return true}
+    await setLock();saveCache();render();toast(`共有フォルダ「${K.mark?K.mark.name:h.name}」につなぎました`);return true}
   catch(e){console.warn(e);toast('共有フォルダを開けませんでした：'+(e.message||e),5000);return false}}
-async function pickDir(){if(!window.showDirectoryPicker){toast('このブラウザでは共有フォルダを選べません。Chrome か Edge で開いてください。',5000);return}
-  try{const h=await showDirectoryPicker({mode:'readwrite',id:'kunrenbuboard'});await connectDir(h,true)}catch(e){if(e.name!=='AbortError')toast(e.message)}}
 /* つながらないPCでも最後の内容を見られるように、このPCに写しを置く */
 let cacheT;function saveCache(){if(K.mode!=='folder')return;clearTimeout(cacheT);cacheT=setTimeout(()=>META.set('cache',{at:Date.now(),folder:K.store.name,events:[...K.events.values()],notes:[...K.notes.values()],memos:[...K.memos.values()],settings:K.settings}),3000)}
 async function useCache(dirName){const c=await META.get('cache');K.stop();K.events=new Map((c?.events||[]).map(o=>[o.id,o]));K.notes=new Map((c?.notes||[]).map(o=>[o.id,o]));K.memos=new Map((c?.memos||[]).map(o=>[o.id,o]));K.settings=c?.settings||null;K.mode='cache';K.readonly=true;
@@ -809,7 +824,7 @@ async function importJson(kind){if(!wok())return;const f=await pickFile('.json,a
     evs=B.items.map(it=>{const x={...it,links:it.links||[],images:it.images||[]};delete x.sent;delete x.mSent;return x});sets={kinds:B.kinds,roles:B.roles}}
   else{if(o.format!=='kunrenbuboard'){toast('このボードの書き出しではありません');return}evs=o.events||[];notes=o.notes||[];sets=o.settings}
   const fresh=evs.filter(x=>x&&x.id&&x.s&&x.e&&!(K.events.get(x.id)&&(K.events.get(x.id).updatedAt||0)>=(x.updatedAt||0)));
-  if(!confirm(`イベント ${evs.length} 件のうち ${fresh.length} 件を取り込みます。${sets&&sets.kinds?'種類・記入者の立場も合わせます。':''}`))return;
+  if(!confirm(`イベント ${evs.length} 件のうち ${fresh.length} 件を取り込みます。${sets&&sets.kinds?'種類・記入者も合わせます。':''}`))return;
   if(sets&&(sets.kinds||sets.roles)){saveSet(S=>{(sets.kinds||[]).forEach(k=>{if(!S.kinds.some(x=>x.id===k.id)){S.kinds.push({id:k.id,name:k.name,place:k.place||'ev',show:{board:true,sb:false,...(k.show||{})}})}});(sets.roles||[]).forEach(r=>{const c=S.roles.find(x=>x.id===r.id);if(c){c.name=r.name;c.color=r.color}else S.roles.push({...r})})})}
   toast('取り込み中…',60000);await K.putEvents(fresh.map(x=>({...x})),(a,b)=>{if(a%500===0)toast(`取り込み中… ${a}/${b}`,60000)});
   for(const n of notes)await K.putNote({...n});toast(`${fresh.length} 件を取り込みました`);render();if($('#setm'))rSettings()}
@@ -826,7 +841,7 @@ const ACT={
   more:(el,e)=>popDay(el.dataset.d,e.clientX,e.clientY),
   quickSave:async()=>{const D=quickDraft();if(!D.title){$('#qTitle').focus();return}hidePop();if(await put(D)===true){toast('作りました');render()}},
   quickMore:()=>{const D=quickDraft();hidePop();openDetail(null,D)},
-  create:()=>{if(!wok())return;const k=SET().kinds.find(x=>x.show&&x.show.board)||SET().kinds[0];const D={id:K.rid('e'),kind:kindOf(U.kind)?U.kind:k.id,role:roleOf(U.role)?U.role:SET().roles[0].id,title:'',names:'',s:dE(U.sel),e:dE(U.sel),time:'',etime:'',conf:'ok',note:'',links:[],images:[]};openDetail(null,D)},
+  create:()=>{if(!wok())return;const k=SET().kinds.find(x=>x.show&&x.show.board)||SET().kinds[0];const D={id:K.rid('e'),kind:kindOf(U.kind)?U.kind:k.id,writer:'',writerId:'',title:'',names:'',s:dE(U.sel),e:dE(U.sel),time:'',etime:'',conf:'ok',note:'',links:[],images:[]};openDetail(null,D)},
   hidePop:()=>hidePop(),
   detail:el=>{const o=findOcc(el.dataset.key);if(o)openDetail(o)},
   pickOcc:el=>{const o=findOcc(el.dataset.key);if(o)openDetail(o)},
@@ -843,35 +858,33 @@ const ACT={
   imgPick:async()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.style.display='none';document.body.appendChild(i);i.addEventListener('change',()=>{addImages([...i.files]);i.remove()});i.addEventListener('cancel',()=>i.remove());i.click()},
   lb:el=>{const lb=$('#lb');$('img',lb).src=el.src;lb.style.display='flex'},
   openLink:el=>openLink(el.dataset.u),
-  note:()=>openNote('',innerWidth/2-150,140,U.sel),
+  note:()=>{if(!wok())return;openNote('',innerWidth/2-150,140)},
   noteOpen:(el,e)=>openNote(el.dataset.id,e.clientX,e.clientY),
   noteCol:el=>{U.note.color=el.dataset.c;$('#nText').style.background=el.dataset.c;$$('#pop .cols b').forEach(b=>{b.classList.toggle('on',b===el);b.style.borderColor=b===el?'#202124':'#ccc'})},
-  noteSave:async()=>{if(!wok())return;const n=U.note,t=$('#nText').value.trim();n.date=$('#nDate').value||n.date;if(!t){toast('付箋に書くことを入れてください');return}n.text=t;if(!n.id)n.id=K.rid('n');hidePop();await K.putNote({...n});render()},
+  noteSave:()=>noteSave(),
+  bell:(el,e)=>popBell(e.clientX,e.clientY),bellAll:()=>{seenAll();hidePop();render()},bellDel:el=>{seenMark(el.dataset.id);popBell(U.bellXY[0],U.bellXY[1]);render()},
+  bellEv:el=>{hidePop();ACT.pickEv(el)},
   noteDel:async el=>{if(!wok())return;hidePop();await K.delNote(el.dataset.id);render()},
   settings:()=>openSettings(),setClose:()=>closeSettings(),stab:el=>{U.stab=el.dataset.v;rSettings()},
   sName:()=>{const v=$('#sName').value.trim();if(!v){toast('名前を入れてください');return}K.name=v;LS.set('name',v);K.setEditing(K.editing);toast('名前を決めました');renderChip()},
-  pickDir:()=>pickDir(),
+  pickDir:()=>pickDir(),placeMark:()=>placeMarkHere(),
   reconnect:async()=>{const h=await META.get('dir');if(h)await connectDir(h,true)},
-  useLocal:async()=>{if(!confirm('共有フォルダから離れて、このPCだけのボードに切り替えますか。\n（共有フォルダの中身は消えません）'))return;await META.del('dir');$('#banner').style.display='none';K.readonly=false;await K.useLocal();render();if($('#setm'))rSettings()},
-  login:async()=>{if(await K.login($('#sPw').value)){toast('まとめ役で入りました');rSettings();renderChip()}else toast('合言葉がちがいます')},
-  setPw:async()=>{const v=$('#sPw').value;if(v.length<4){toast('合言葉は4文字以上にしてください');return}await K.setAdmin(v);toast('合言葉を決めました');rSettings();renderChip()},
-  logout:()=>{K.admin=false;rSettings();renderChip()},
+  useLocal:async()=>{if(!await switchOk('このPCだけで使う'))return;if(!confirm('共有フォルダから離れて、このPCだけのボードに切り替えますか。\n（共有フォルダの中身は消えません）'))return;await META.del('dir');$('#banner').style.display='none';K.readonly=false;await K.useLocal();render();if($('#setm'))rSettings()},
+  login:async()=>{if(await K.login($('#sPw').value)){toast('まとめ役で入りました');rSettings();render()}else toast('合言葉がちがいます')},
+  setPw:async()=>{const v=$('#sPw').value;if(v.length<4){toast('合言葉は4文字以上にしてください');return}await K.setAdmin(v);await setLock();toast('合言葉を決めました');rSettings();renderChip()},
+  logout:()=>{K.admin=false;rSettings();render()},
   kUp:el=>saveSet(S=>{const i=+el.dataset.i;[S.kinds[i-1],S.kinds[i]]=[S.kinds[i],S.kinds[i-1]]}),
   kDn:el=>saveSet(S=>{const i=+el.dataset.i;[S.kinds[i+1],S.kinds[i]]=[S.kinds[i],S.kinds[i+1]]}),
   kDel:el=>{const S=SET(),k=S.kinds[+el.dataset.i];const n=[...K.events.values()].filter(e=>e.kind===k.id).length;if(S.kinds.length<2){toast('種類は1つ以上いります');return}
     if(!confirm(n?`「${k.name}」のイベントが ${n} 件あります。種類を消すと「（種類なし）」と表示されます。消しますか。`:`「${k.name}」を消しますか。`))return;saveSet(S=>S.kinds.splice(+el.dataset.i,1))},
   kAdd:()=>{const v=$('#kNew').value.trim();if(!v)return;if(SET().kinds.some(k=>k.name===v)){toast('同じ名前があります');return}saveSet(S=>S.kinds.push({id:'k'+K.rid(),name:v,place:'ev',show:{week:true,month:true,board:true,sb:false}}))},
-  rUp:el=>saveSet(S=>{const i=+el.dataset.i;[S.roles[i-1],S.roles[i]]=[S.roles[i],S.roles[i-1]]}),
-  rDn:el=>saveSet(S=>{const i=+el.dataset.i;[S.roles[i+1],S.roles[i]]=[S.roles[i],S.roles[i+1]]}),
-  rDel:el=>{if(SET().roles.length<2){toast('立場は1つ以上いります');return}if(confirm('この立場を消しますか。'))saveSet(S=>S.roles.splice(+el.dataset.i,1))},
-  rAdd:()=>{const v=$('#rNew').value.trim();if(!v)return;saveSet(S=>S.roles.push({id:'r'+K.rid(),name:v,color:COLORS[S.roles.length%COLORS.length]}))},
-  rCol:el=>saveSet(S=>{S.roles[+el.dataset.i].color=el.dataset.c}),
+  kCol:el=>saveSet(S=>{S.kinds[+el.dataset.i].color=el.dataset.c}),
   sbPick:async()=>{if(!window.showDirectoryPicker){toast('Chrome か Edge で開いてください');return}try{const h=await showDirectoryPicker({mode:'readwrite',id:'kbsb'});U.sbdir=h;await META.set('sbdir',h);await sbSync(true)}catch(e){if(e.name!=='AbortError')toast(e.message)}},
   sbNow:()=>sbSync(true),sbOff:async()=>{U.sbdir=null;await META.del('sbdir');rSettings()},
   impMrk:()=>importMrk(),impKm:()=>importKinmu(),kmGo:()=>kmRun(),kmCancel:()=>$('#kmm')?.remove(),
   exDel:el=>{const D=U.det.D;const x=splitExtra(D.extra);x.splice(+el.dataset.i,1);D.extra=x.join('・');pSet(D.people||[])},
   pPanel:()=>{U.pPanel=!U.pPanel;rDetail()},pAdd:el=>{const D=U.det.D;pSet([...new Set([...(D.people||[]),el.dataset.id])]);$('#pQ')?.focus()},pDel:el=>pSet((U.det.D.people||[]).filter(x=>x!==el.dataset.id)),
-  pNew:()=>{const v=$('#pNew').value.trim();if(!v)return;saveSet(S=>{(S.people??=[]).push({id:'p'+K.rid(),name:v,kana:'',rank:'',unit:'',role:[],active:true,src:'manual'})})},
+  pNew:()=>{const v=($('#pNew')||{}).value||'';addPerson(v)},pNewD:()=>{const q=$('#pQ');addPerson(q?q.value:'',true)},
   pRm:el=>{if(confirm('この人を一覧から消しますか。（イベントに入っている名前は残ります）'))saveSet(S=>{S.people.splice(+el.dataset.i,1)})},
   impKb:()=>importJson('kb'),impMe:()=>importJson('me'),expMe:()=>exportJson(),
   restore:async el=>{if(!wok())return;await K.restore(el.dataset.id);toast('もどしました');rSettings();render()},
@@ -879,7 +892,7 @@ const ACT={
   imgClean:async()=>{const used=new Set();K.events.forEach(e=>(e.images||[]).forEach(i=>used.add(i)));for(const j of await K.trash())(j.o.images||[]).forEach(i=>used.add(i));
     const all=await K.store.list(K.DIR.img);const del=all.filter(n=>!used.has(n));if(!del.length){toast('使っていない画像はありません');return}if(!confirm(`使っていない画像 ${del.length} 件を消しますか。`))return;for(const n of del)await K.delImage(n);toast(`${del.length} 件を消しました`)}};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');
-  if(!e.target.closest('#pop')&&!e.target.closest('[data-key]')&&!e.target.closest('[data-note]')&&!(el&&['quick','more','note','noteOpen'].includes(el.dataset.a))&&$('#pop').style.display==='block'&&Date.now()-(U.popAt||0)>350)hidePop();
+  if(!e.target.closest('#pop')&&!e.target.closest('[data-key]')&&!e.target.closest('[data-note]')&&!(el&&['quick','more','note','noteOpen','bell','bellDel'].includes(el.dataset.a))&&$('#pop').style.display==='block'&&Date.now()-(U.popAt||0)>350)hidePop();
   if(!e.target.closest('.srch'))hideRes();
   if(!el||!ACT[el.dataset.a])return;if(el.closest('#view')&&el.matches('.wdhd')&&!el.dataset.a)return;e.preventDefault();ACT[el.dataset.a](el,e)});
 document.addEventListener('dblclick',e=>{const b=e.target.closest('#view [data-key]');if(b){const o=findOcc(b.dataset.key);if(o)openDetail(o);return}
@@ -893,15 +906,16 @@ document.addEventListener('change',e=>{const t=e.target;if(t.closest('#det')){de
   else if(ch==='allShow'){U.allShow=t.checked;render()}
   else if(ch==='memo'){if(!wok())return;K.putMemo({id:t.dataset.m,text:t.value})}
   else if(s==='kName')saveSet(S=>{S.kinds[+t.dataset.i].name=t.value.trim()||S.kinds[+t.dataset.i].name});
+  else if(s==='kColX')saveSet(S=>{S.kinds[+t.dataset.i].color=t.value});
   else if(s==='kPlace')saveSet(S=>{S.kinds[+t.dataset.i].place=t.value});
   else if(s==='kShow')saveSet(S=>{const k=S.kinds[+t.dataset.i];k.show={...(k.show||{}),[t.dataset.v]:t.checked}});
-  else if(s==='rName')saveSet(S=>{S.roles[+t.dataset.i].name=t.value.trim()||S.roles[+t.dataset.i].name});
-  else if(/^p(Name|Kana|Rank|Unit|Role|Act)$/.test(s||'')){const i=+t.dataset.i,f={pName:'name',pKana:'kana',pRank:'rank',pUnit:'unit',pRole:'role',pAct:'active'}[s];saveSet(S=>{const p=S.people[i];p[f]=f==='active'?t.checked:f==='role'?t.value.split(/[・、,，\s]+/).filter(Boolean):f==='name'?(t.value.trim()||p.name):t.value.trim()})}
-  else if(s==='rColX')saveSet(S=>{S.roles[+t.dataset.i].color=t.value})});
+  else if(/^p(Name|Kana|Rank|Unit|Role|Act)$/.test(s||'')){const i=+t.dataset.i,f={pName:'name',pKana:'kana',pRank:'rank',pUnit:'unit',pRole:'role',pAct:'active'}[s];saveSet(S=>{const p=S.people[i];p[f]=f==='active'?t.checked:f==='role'?t.value.split(/[・、,，\s]+/).filter(Boolean):f==='name'?(t.value.trim()||p.name):t.value.trim()})}});
 document.addEventListener('keydown',e=>{const tg=e.target,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable;
   if(e.key==='Escape'){if($('#lb').style.display==='flex'){$('#lb').style.display='none';return}if($('#pop').style.display==='block'){hidePop();return}if(U.det){closeDetail();return}if($('#setm')){closeSettings();return}}
   if(tg.id==='qTitle'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ACT.quickSave();return}
-  if(tg.id==='pQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();const f=$('#pRes [data-a="pAdd"]');if(f)ACT.pAdd(f);return}
+  if(tg.id==='pQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();const f=$('#pRes [data-a="pAdd"]')||$('#pRes [data-a="pNewD"]');if(f)ACT[f.dataset.a](f);return}
+  if(tg.id==='pNew'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ACT.pNew();return}
+  if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&U.det&&!$('.modal')&&$('#pop').style.display!=='block'&&!isField(tg)&&!(tg.tagName==='BUTTON'&&!tg.matches('[data-a="detSave"]'))){const b=$('#det [data-a="detSave"]');if(b){e.preventDefault();detSave();return}}
   if(typing||e.ctrlKey||e.metaKey||e.altKey||U.det||$('#setm'))return;
   const k=e.key.toLowerCase();if(k==='d')go('day');else if(k==='w')go('week');else if(k==='m')go('month');else if(k==='y')go('year');else if(k==='t')go(null,todayS());else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);else if(k==='c')ACT.create();else return;e.preventDefault()});
 document.addEventListener('paste',e=>{if(!U.det)return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();addImages(fs)});
@@ -914,13 +928,13 @@ setInterval(()=>sbSync(),5*60000);
 
 /* ---- 起動 ---- */
 const K=KBE.create({app:'board',idb:'kunrenbuBoard',name:LS.get('name',''),
-  onChange:why=>{if(why==='remote'){U._wkKeep=true;if(!DR&&$('#pop').style.display!=='block')render();else renderChip();if(U.det)rDetail();if($('#setm')&&U.stab!=='base')rSettings()}
+  onChange:why=>{if(why==='remote'){U._wkKeep=true;U.remoteAt=Date.now();if(!DR&&$('#pop').style.display!=='block')render();else renderChip();if(U.det)rDetail();if($('#setm')&&U.stab!=='base'&&!(document.activeElement&&$('#setm').contains(document.activeElement)&&document.activeElement.matches('input,textarea')))rSettings()}
     saveCache();sbSoon()},
   onPresence:()=>{renderChip();if(U.det){const t=U.det;const id=t.o&&t.o.ev.id;if(id){const w=$('#det .warn');const n=K.editingBy(id).length;if(!!w!==!!n)rDetail()}}}});
 (async function boot(){
   const h=await META.get('dir');
   if(h){let p='prompt';try{p=await h.queryPermission({mode:'readwrite'})}catch(_){}
-    if(p==='granted'){try{await K.useFolder(h);saveCache()}catch(e){console.warn(e);await useCache(h.name)}}
+    if(p==='granted'){try{await K.useFolder(h);await setLock();noMarkBanner();saveCache()}catch(e){console.warn(e);await useCache(h.name)}}
     else await useCache(h.name)}
   else await K.useLocal();
   render();
@@ -957,7 +971,7 @@ function peopleField(D,can){const dis=can?'':'disabled';
   h+=`</div></div>`;return h}
 function pSearch(q){const r=$('#pRes');if(!r)return;const D=U.det&&U.det.D;if(!q.trim()){r.style.display='none';return}const sel=new Set(D.people||[]);
   const hits=PEOPLE().filter(p=>p.active!==false&&!sel.has(p.id)&&pMatch(p,q)).slice(0,12);
-  r.innerHTML=hits.map((p,i)=>`<div data-a="pAdd" data-id="${esc(p.id)}" class="${i?'':'on'}">${esc(p.name)} <small class="hint">${esc([p.rank,p.unit].filter(Boolean).join('・'))}</small></div>`).join('')||'<div class="hint">見つかりません（人は MRK の一覧から選びます）</div>';r.style.display='block'}
+  r.innerHTML=hits.map((p,i)=>`<div data-a="pAdd" data-id="${esc(p.id)}" class="${i?'':'on'}">${esc(p.name)} <small class="hint">${esc([p.rank,p.unit].filter(Boolean).join('・'))}</small></div>`).join('')||`<div class="hint">一覧にいません</div><div data-a="pNewD" class="on">＋「${esc(q.trim())}」を人の一覧に足して選ぶ</div>`;r.style.display='block'}
 function pSet(ids){const D=U.det.D;D.people=ids;D.names=namesOf(D);U.det.dirty=true;rDetail();const q=$('#pQ');if(q&&!U.pPanel)q.focus()}
 
 /* MRK の保存データから人を読み込む */
@@ -1001,5 +1015,145 @@ async function kmRun(){const o=U.km.o;$$('#kmm [data-km]').forEach(s=>U.km.map[s
   if(list.length)await K.putEvents(list);
   for(const ev of [...K.events.values()]){if(ev.src==='kinmu'&&ev.km&&![...want.values()].some(w=>w.id===ev.id)){if(kmCore(ev)===ev.km.h){await K.delEvent(ev.id);del++}else keep++}}
   toast(`勤務割から取り込みました：新しく ${add} 件・変更 ${up} 件・削除 ${del} 件${keep?`・ボードで直してあるため上書きしなかった ${keep} 件`:''}`,6000);render();if($('#setm'))rSettings()}
+
+/* ---- 人を手で足す（MRK にいない人。まとめ役でなくても足せる。直す・消すはまとめ役） ---- */
+const pAddRow=()=>`<div class="fr"><input class="t" id="pNew" placeholder="一覧にない人の名前（例：山田 太郎）" style="width:220px"><button class="btn" data-a="pNew">＋人を足す</button><span class="hint">MRK にいない人だけ手で足してください（Enter でも足せます）。</span></div>`;
+async function addPerson(v,pick){v=String(v||'').trim().replace(/\s+/g,' ');if(!v){toast('足す人の名前を入れてください');$('#pNew')?.focus();return}if(!wok())return;
+  const P=PEOPLE();const same=P.find(p=>p.name.replace(/\s/g,'')===v.replace(/\s/g,''));
+  if(same&&!pick){toast(`「${same.name}」はもう一覧にいます`);U.pFlt='';U.pNewId=same.id;if($('#setm'))await rSettings();$('#pNewRow')?.scrollIntoView({block:'center'});return}
+  let id=same?same.id:'p'+K.rid();
+  if(!same){const S=K.settings||{};const people=[{id,name:v,kana:'',rank:'',unit:'',role:[],active:true,src:'manual',by:K.name||''},...(S.people||[])];K.settings={...S,people};await K.putSettings({...K.settings});toast(`「${v}」を人の一覧に足しました`)}
+  if(pick&&U.det){const s=new Set(U.det.D.people||[]);s.add(id);const q=$('#pQ');if(q)q.value='';pSet([...s]);return}
+  U.pFlt='';U.pNewId=id;if($('#setm')){await rSettings();const n=$('#pNew');if(n)n.focus();$('#pNewRow')?.scrollIntoView({block:'center'})}}
+/* ---- 記入者（人の一覧から選ぶ、またはその都度書く。空なら操作した人） ---- */
+function writerField(D,can){const legacy=!D.writer&&D.role?writerOf({role:D.role}):'';
+  return `<div class="fr"><label>記入者</label><input class="t" data-f="writer" list="dlWriter" style="width:200px" value="${esc(D.writer||legacy)}" placeholder="${esc(D.by||K.name||'自分')}（操作した人）" ${can?'':'disabled'} autocomplete="off">
+  <datalist id="dlWriter">${PEOPLE().filter(p=>p.active!==false).map(p=>`<option value="${esc(p.name)}">${esc([p.rank,p.unit].filter(Boolean).join('・'))}</option>`).join('')}</datalist>
+  <span class="hint">一覧から選ぶか、そのまま書けます。空なら操作した人になります。</span></div>`}
+
+/* ===== 訓練部ボード 本体（7）付箋（どこにでも貼る）・自分がまだ見ていない変更・Enterで保存 ===== */
+
+/* ---- 付箋：日・週・月・年それぞれの画面に、本物の付箋のように好きな場所へ貼る。
+   n={id,view:'day'|'week'|'month'|'year',key（その日・週の月曜・月・年）,x,y（画面の幅・高さに対する割合）,text,color,by}
+   前の版の付箋（date だけのもの）は、その月の画面の日のところに出す（動かすと新しい形になる） ---- */
+const NOTE_W=160,NC=['#fff8c5','#fde2e4','#dbeafe','#dcfce7','#ede9fe'];
+const noteKey=(v=U.view,s=U.sel)=>v==='month'?ymOf(s):v==='week'?ds(monday(pd(s))):v==='year'?s.slice(0,4):s;
+function noteFrame(v,k){if(v==='month')return `${k.slice(0,4)}年${+k.slice(5)}月`;if(v==='year')return `${k}年`;if(v==='week')return `${md(k)}〜${md(addS(k,6))}の週`;return mdw(k)}
+const noteFr=n=>n.view?noteFrame(n.view,n.key):noteFrame('month',ymOf(n.date||U.sel));
+function notesHere(){const v=U.view,k=noteKey();return [...K.notes.values()].filter(n=>n.view?n.view===v&&n.key===k:(v==='month'&&n.date&&ymOf(n.date)===k))}
+function rNotes(){const L=$('#nlay');if(!L)return;const W=L.clientWidth,H=L.clientHeight,r0=L.getBoundingClientRect();
+  L.innerHTML=notesHere().map(n=>{let x=10,y=10;
+    if(n.view){x=n.x*W;y=n.y*H}else{const c=$(`#view .mc[data-d="${n.date}"]`);if(c){const r=c.getBoundingClientRect();x=r.right-r0.left-NOTE_W-4;y=r.top-r0.top+22}}
+    x=Math.max(0,Math.min(W-NOTE_W,x));y=Math.max(0,Math.min(H-30,y));
+    return `<div class="snote" data-note="${n.id}" style="left:${x}px;top:${y}px;width:${NOTE_W}px;background:${n.color||NC[0]}" title="${esc(n.text)}${n.by?'\n（'+esc(n.by)+'さん）':''}">${esc(n.text)}</div>`}).join('')}
+function noteDrag(D,e){const el=D.el,L=$('#nlay');if(D.nx0==null){D.nx0=parseFloat(el.style.left)||0;D.ny0=parseFloat(el.style.top)||0}
+  const x=Math.max(0,Math.min(L.clientWidth-el.offsetWidth,D.nx0+e.clientX-D.x)),y=Math.max(0,Math.min(L.clientHeight-el.offsetHeight,D.ny0+e.clientY-D.y));
+  el.style.left=x+'px';el.style.top=y+'px';D.nx=x;D.ny=y}
+async function noteDrop(D){const n=K.notes.get(D.id);if(!n||D.nx==null)return;
+  if(!canEdit(n)){toast(denyTxt(n));render();return}if(!wok()){render();return}
+  const L=$('#nlay');const N={...n,view:n.view||'month',key:n.view?n.key:ymOf(n.date),x:D.nx/L.clientWidth,y:D.ny/L.clientHeight};delete N.date;
+  await K.putNote(N);render()}
+function openNote(id,x,y){const n=id?K.notes.get(id):{id:'',view:U.view,key:noteKey(),text:'',color:NC[0]};if(!n)return;const can=canEdit(n);U.note={...n};
+  showPop(`<div class="ph">${id&&can?`<button class="ib" data-a="noteDel" data-id="${id}" title="はがす">🗑</button>`:''}<button class="ib" data-a="hidePop">✕</button></div><div class="pb">
+  <div class="row"><span>📌</span><span>${esc(noteFr(n))}の付箋<br><small class="hint">貼った後はドラッグで好きな場所へ動かせます（${({day:'日',week:'週',month:'月',year:'年'})[n.view||'month']}の外には出ません）</small></span></div>
+  <textarea id="nText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px;background:${n.color||NC[0]}" ${can?'':'disabled'} placeholder="付箋に書くこと">${esc(n.text)}</textarea>
+  <div class="cols" style="margin:6px 0">${NC.map(c=>`<b class="${c===n.color?'on':''}" style="background:${c};border-color:${c===n.color?'#202124':'#ccc'}" data-a="noteCol" data-c="${c}"></b>`).join('')}</div>
+  ${n.text&&LINK_RE.test(n.text)?`<div class="notefmt hint">${linkify(n.text)}</div>`:''}
+  ${n.by?`<div class="meta">${esc(n.by)}さん</div>`:''}
+  ${can?`<div style="display:flex;justify-content:flex-end"><button class="btn pri" data-a="noteSave">${id?'直す':'貼る'}</button></div>`:`<div class="hint">${denyTxt(n)}</div>`}</div>`,x,y)}
+async function noteSave(){if(!wok())return;const n=U.note,t=$('#nText').value.trim();if(!t){toast('付箋に書くことを入れてください');return}n.text=t;
+  if(!n.id){n.id=K.rid('n');const L=$('#nlay'),W=L.clientWidth||800,H=L.clientHeight||600,k=notesHere().length%6;n.x=Math.max(0,(W/2-NOTE_W/2)/W+k*0.02);n.y=Math.min(0.8,0.12+k*0.05)}
+  hidePop();await K.putNote({...n});render()}
+
+/* ---- 自分がまだ見ていない変更（共有フォルダで使うとき）
+   このPCに「最後に見た内容」を覚えておき、ほかの人が足した・直した・消したイベントを 🔔 と赤枠で知らせる。
+   直したイベントは変わった項目を赤字にする。開く（クリック）と見たことになる ---- */
+const SEENF=['title','names','kind','conf','writer','time','etime','note','s','e','rr'];
+function seenCore(ev){const o={};SEENF.forEach(f=>o[f]=ev[f]==null?'':ev[f]);o.links=(ev.links||[]).map(l=>(l.label||'')+'|'+l.url).join(' ');o.images=(ev.images||[]).join(' ');return o}
+const SEEN={m:null,key:''};
+const seenOn=()=>K.mode==='folder'&&!!K.name;
+const seenSnap=ev=>({u:ev.updatedAt||0,c:seenCore(ev)});
+const seenMine=ev=>(ev.upBy||ev.by)===K.name;
+let seenT;function seenSave(){clearTimeout(seenT);seenT=setTimeout(()=>LS.set(SEEN.key,SEEN.m),300)}
+function seenLoad(){const k='seen:'+(K.store&&K.store.name||'')+':'+K.name;if(SEEN.key===k&&SEEN.m)return;SEEN.key=k;SEEN.m=LS.get(k,null);
+  if(!SEEN.m){SEEN.m={};K.events.forEach(ev=>SEEN.m[ev.id]=seenSnap(ev));seenSave()}}   /* はじめて使うときは、いまある分を「見た」にする */
+function seenSync(){if(!seenOn()){SEEN.m=null;SEEN.key='';return}seenLoad();let ch=false;
+  K.events.forEach(ev=>{const s=SEEN.m[ev.id];if((!s||s.u<(ev.updatedAt||0))&&seenMine(ev)){SEEN.m[ev.id]=seenSnap(ev);ch=true}});if(ch)seenSave()}
+function unseen(ev){if(!ev||!SEEN.m||!seenOn())return null;const s=SEEN.m[ev.id];if(!s)return seenMine(ev)?null:{nw:true,f:new Set()};
+  if(s.u>=(ev.updatedAt||0))return null;const c=seenCore(ev),f=new Set();for(const k in c)if(JSON.stringify(c[k])!==JSON.stringify(s.c?s.c[k]:undefined))f.add(k);return f.size?{nw:false,f}:null}
+const rdc=(u,...fs)=>u&&!u.nw&&fs.some(f=>u.f.has(f))?' rd':'';
+function seenMark(id){if(!SEEN.m)return;const ev=K.events.get(id);if(ev)SEEN.m[id]=seenSnap(ev);else delete SEEN.m[id];seenSave()}
+function seenAll(){if(!SEEN.m)return;SEEN.m={};K.events.forEach(ev=>SEEN.m[ev.id]=seenSnap(ev));seenSave()}
+function unseenList(){if(!SEEN.m||!seenOn())return[];const out=[];K.events.forEach(ev=>{const u=unseen(ev);if(u)out.push({ev,u})});
+  for(const id in SEEN.m)if(!K.events.has(id))out.push({id,del:SEEN.m[id].c||{}});return out}
+function renderBell(){const b=$('#bell');if(!b)return;const n=seenOn()?unseenList().length:0;
+  b.style.display=seenOn()?'':'none';b.classList.toggle('on',n>0);b.textContent=n?`🔔 ${n}`:'🔔';
+  if(n>(U.bellN||0)&&U.bellN!=null&&Date.now()-(U.remoteAt||0)<3000)toast(`ほかの人の変更が ${n} 件あります（🔔 で見られます）`,3500);U.bellN=n}
+function popBell(x,y){U.bellXY=[x,y];const L=unseenList().sort((a,b)=>((b.ev&&b.ev.updatedAt)||0)-((a.ev&&a.ev.updatedAt)||0));
+  const one=it=>{if(it.del)return `<div data-a="bellDel" data-id="${it.id}" title="クリックで確認済みにする"><span class="rd">🗑 消された</span> ${esc(it.del.title||'（題名なし）')} <small class="hint">${it.del.s&&it.del.s.m?esc(periodTxt({s:it.del.s,e:it.del.e||it.del.s})):''}</small></div>`;
+    const ev=it.ev,f=[...it.u.f].map(k=>({title:'題名',names:'人',kind:'種類',conf:'確度',writer:'記入者',time:'時刻',etime:'時刻',note:'メモ',s:'期間',e:'期間',rr:'繰り返し',links:'リンク',images:'画像'})[k]);
+    return `<div data-a="bellEv" data-id="${ev.id}"><span class="rd">${it.u.nw?'🆕 新しい':'✏️ 変更'}</span> ${esc(ev.title||'（題名なし）')} <small class="hint">${periodTxt(ev)}${f.length?'・'+[...new Set(f)].join('・'):''}${ev.upBy||ev.by?'・'+esc(ev.upBy||ev.by):''}</small></div>`};
+  showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><h3>まだ見ていない変更 ${L.length} 件</h3><div class="lst">${L.slice(0,80).map(one).join('')||'<div class="hint">ありません</div>'}</div>
+  ${L.length>80?`<div class="hint">ほか ${L.length-80} 件</div>`:''}${L.length?`<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn sm" data-a="bellAll">すべて見たことにする</button></div>`:''}</div>`,x-300,y+18)}
+{const _del=K.delEvent;K.delEvent=async function(id){const r=await _del.call(K,id);if(SEEN.m){delete SEEN.m[id];seenSave()}return r}}
+
+/* ---- イベント詳細：入力枠を選んでいないときは「保存」が選ばれた状態で、Enter で保存 ---- */
+const isField=el=>!!el&&(el.isContentEditable||/^(TEXTAREA|SELECT)$/.test(el.tagName)||(el.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|file)$/.test(el.type))||el.id==='pasteZone');
+function saveHi(){const b=$('#det [data-a="detSave"]');if(!b)return;const a=document.activeElement;b.classList.toggle('kf',!isField(a)&&!(a&&a.tagName==='BUTTON'&&a!==b&&$('#det').contains(a)))}
+document.addEventListener('focusin',()=>{if(U.det)saveHi()});document.addEventListener('focusout',()=>{if(U.det)setTimeout(saveHi,0)});
+function detMarkChg(){const t=U.det;if(!t||!t.chg||t.chg.nw)return;const M={title:['title'],kind:['kind'],conf:['conf'],writer:['writer'],s:['sp','sd','sm'],e:['ep','ed','em'],time:['time','allday'],etime:['etime'],rr:['freq','iv','byday','rend','until','count'],note:['note'],links:['lku','lkl']};
+  for(const f of t.chg.f){(M[f]||[]).forEach(k=>$$(`#det [data-f="${k}"]`).forEach(el=>el.classList.add('chg')));
+    if(f==='names')$$('#det .pbox').forEach(el=>el.classList.add('chg'));if(f==='images')$$('#det .imgs').forEach(el=>el.classList.add('chg'))}}
+
+/* ===== 訓練部ボード 本体（8）共有フォルダの目印・まとめ役だけの設定 =====
+   ・目印（訓練部ボード_目印.json）のあるフォルダだけにつなげる。上の階層を選んだら、下の階層から目印を探す。
+   ・目印はまとめ役が置く（新しく作るとき、または前の版のフォルダで合言葉を入れたとき）。
+   ・このPCは一度つないだボード（目印の番号）を覚え、ほかのボードやこのPCだけに切り替えるには、いまのボードの合言葉がいる。 */
+const canSet=()=>K.mode!=='folder'||K.admin;
+/* 入力欄つきの小さな窓。btns=[[値,文字,class]]。戻り値 {b:値, v:{id:入力}} */
+function askForm(title,body,btns){return new Promise(res=>{const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box sm"><div class="mh"><h3>${title}</h3></div><div class="mb">${body}</div><div class="mf">${btns.map((b,i)=>`<button class="btn ${b[2]||''}" data-i="${i}">${b[1]}</button>`).join('')}</div></div>`;
+  const done=i=>{const v={};$$('input,select',m).forEach(x=>{if(x.id)v[x.id]=x.type==='radio'?(x.checked?x.value:v[x.name]):x.value});$$('input[type=radio]:checked',m).forEach(x=>v[x.name]=x.value);m.remove();res({b:i==null?null:btns[i][0],v})};
+  m.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)done(+b.dataset.i);else if(e.target===m)done(null)});
+  m.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.tagName==='INPUT'){e.preventDefault();e.stopPropagation();const p=$('button.pri',m);if(p)done(+p.dataset.i)}else if(e.key==='Escape'){e.stopPropagation();done(null)}});
+  document.body.appendChild(m);($('input',m)||$('button.pri',m))?.focus()})}
+/* このPCが覚えているボード */
+async function setLock(){if(K.mode!=='folder'||!K.mark)return;const ai=await K.adminInfo().catch(()=>null);LS.set('lock',{id:K.mark.id,name:K.mark.name,salt:ai?ai.salt:'',hash:ai?ai.hash:''})}
+async function switchOk(what,newId){const L=LS.get('lock',null);if(!L||L.id===newId||!L.hash)return true;
+  const r=await askForm('いまのボードの合言葉がいります',`このPCは共有フォルダ「${esc(L.name)}」を使うことになっています。<br>${esc(what)}には、「${esc(L.name)}」のまとめ役の合言葉を入れてください。<div class="fr" style="margin-top:8px"><label>合言葉</label><input type="password" class="t" id="swPw"></div>`,[['ok','切り替える','pri'],[null,'やめる']]);
+  if(r.b!=='ok')return false;if(await KBE.sha(L.salt+(r.v.swPw||''))!==L.hash){toast('合言葉がちがいます');return false}LS.set('lock',null);return true}
+/* 共有フォルダを選ぶ */
+async function pickDir(){if(!window.showDirectoryPicker){toast('このブラウザでは共有フォルダを選べません。Chrome か Edge で開いてください。',5000);return}
+  let h;try{h=await showDirectoryPicker({mode:'readwrite',id:'kunrenbuboard'})}catch(e){if(e.name!=='AbortError')toast(e.message);return}
+  try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted')p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return}catch(_){}
+  toast('共有フォルダの目印を探しています…',20000);let L=[];
+  try{L=await KBE.findBoards(h)}catch(e){toast('フォルダを読めませんでした：'+(e.message||e),5000);return}
+  if(L.length===1){const x=L[0];const ok=await connectDir(x.h,true);if(ok&&x.path.length)toast(`選んだフォルダの下の「${x.path.join('＼')}」を共有フォルダとしてつなぎました`,5000);return}
+  if(L.length>1){const r=await askForm('共有フォルダが複数あります',`どのボードにつなぎますか。<div style="margin-top:8px">${L.map((x,i)=>`<label style="display:block;margin:4px 0"><input type="radio" name="bd" value="${i}" ${i?'':'checked'}> <b>${esc(x.mark.name)}</b> <small class="hint">${esc([h.name,...x.path].join('＼'))}</small></label>`).join('')}</div>`,[['ok','つなぐ','pri'],[null,'やめる']]);
+    if(r.b==='ok')await connectDir(L[+r.v.bd||0].h,true);return}
+  const legacy=await KBE.isLegacy(h);toast('',1);
+  const r=await askForm('共有フォルダの目印が見つかりません',`「${esc(h.name)}」とその下のフォルダ（4階層まで）に、訓練部ボードの目印（${KBE.MARK}）がありません。<br>まとめ役が決めた共有フォルダ（またはその上のフォルダ）を選び直してください。
+    ${legacy?'<div class="info" style="margin-top:8px">このフォルダは前の版で使っていた共有フォルダです。まとめ役は合言葉を入れると、ここを共有フォルダに決められます。</div>':''}
+    <details style="margin-top:10px"${legacy?' open':''}><summary>まとめ役の方：ここを共有フォルダにする</summary>
+    ${legacy?'':`<div class="fr"><label>ボードの名前</label><input class="t" id="nbName" value="${esc(h.name)}"></div>`}
+    <div class="fr"><label>合言葉</label><input type="password" class="t" id="nbPw" placeholder="${legacy?'前の版のまとめ役の合言葉':'4文字以上'}"></div>
+    ${legacy?'':'<div class="fr"><label>もう一度</label><input type="password" class="t" id="nbPw2"></div>'}
+    <div class="hint">ここに目印を置き、ほかの人はこのフォルダ（またはその上）を選ぶとつながるようになります。</div></details>`,
+    [['setup','ここを共有フォルダにする'],[null,'閉じる','pri']]);
+  if(r.b!=='setup')return;await setupBoard(h,legacy,r.v)}
+async function setupBoard(h,legacy,v){const pw=v.nbPw||'';
+  const ai=await KBE.folderStore(h).read('まとめ役.json').then(t=>t?JSON.parse(t):null).catch(()=>null);
+  if(ai){if(await KBE.sha(ai.salt+pw)!==ai.hash){toast('合言葉がちがいます（このフォルダのまとめ役の合言葉）',4500);return}}
+  else{if(pw.length<4){toast('合言葉は4文字以上にしてください');return}if(!legacy&&pw!==v.nbPw2){toast('合言葉が2回で同じになっていません');return}}
+  if(!await switchOk('新しい共有フォルダを作る','__new'))return;
+  if(!await connectDir(h,true,true))return;
+  if(ai)await K.login(pw);else await K.setAdmin(pw);
+  await K.placeMark(legacy?h.name:(v.nbName||'').trim()||h.name);await setLock();
+  toast(`「${K.mark.name}」を共有フォルダに決めました（まとめ役で入っています）`,5000);render();if($('#setm'))rSettings()}
+function noMarkBanner(){if(K.mode!=='folder'||K.mark)return;const b=$('#banner');b.innerHTML=`<span>共有フォルダ「${esc(K.store.name)}」には目印がないため、見るだけです。まとめ役が「⚙ 設定」で合言葉を入れて目印を置くと、みんなが使えるようになります。</span><button class="btn sm" data-a="settings">⚙ 設定</button>`;b.style.display='flex'}
+/* つないでいる目印なしのフォルダに、まとめ役が目印を置く */
+async function placeMarkHere(){if(K.mode!=='folder'||!K.admin)return;if(K.mark){toast('もう目印があります');return}
+  if(!await switchOk('ここを共有フォルダに決める','__new'))return;
+  await K.placeMark(K.store.name);await setLock();$('#banner').style.display='none';toast('目印を置きました。ほかの人もこのフォルダを選べます。');render();if($('#setm'))rSettings()}
 
 </script></body></html>
