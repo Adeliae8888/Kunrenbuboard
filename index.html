@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.0.6</title>
+<title>訓練部ボード Ver.1.0.7</title>
 <style>
 :root{--line:#dadce0;--line2:#e8eaed;--txt:#1f2937;--sub:#6b7280;--pri:#1a73e8;--bg:#fff;--side:#f8fafc;--sat:#eef4ff;--sun:#fff1f1;--today:#1a73e8;--sel:#e8f0fe;--hh:44px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -172,7 +172,7 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.0.6</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.0.7</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -351,7 +351,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.0.6';
+const APP_VER='1.0.7';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -518,7 +518,7 @@ function barHtml(o,a,b,ws,lane,top0,cls=''){const ev=o.ev,c=colOf(ev),u=unseen(e
   const tt=o.timed||(!o.fz&&tmin(ev.time)!=null);const dot=o.timed;
   const st=`left:calc(${i0/7*100}% + 2px);width:calc(${n/7*100}% - 4px);top:${top0+lane*20}px;--c:${c};${dot?'':`background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}`}`;
   const k=['bar',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
-  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${tt?`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
+  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${tt?`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
 function tipTxt(o){const ev=o.ev;return `【${kindName(ev.kind)}】${ev.title||''}${ev.names?'（'+ev.names+'）':''}\n${periodTxt(ev,o)}　${o.fz?'':timeTxt(ev)}　${CONF[ev.conf]||''}${writerOf(ev)?'・記入者：'+writerOf(ev):''}${ev.note?'\n'+ev.note.slice(0,200):''}`}
 /* 週の中で段を決める。items=[{a,b,...}]（a,b＝その週の中の日） */
 function packLanes(items){const ends=[];for(const it of items){let l=0;while(ends[l]!=null&&ends[l]>=it.a)l++;it.lane=l;ends[l]=it.b}return items}
@@ -563,7 +563,7 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
   h+=`<div class="wad" style="height:${Math.max(26,lanes*20+6)}px;display:grid;grid-template-columns:${colTpl}"><div class="lbl" style="position:static">終日</div><div style="position:relative;grid-column:2/-1" class="wadin" data-days="${days.join(',')}">`;
   h+=`<div class="cols" style="inset:0;grid-template-columns:repeat(${n},1fr)">${days.map(k=>`<div data-d="${k}"></div>`).join('')}</div>`;
   h+=segs.map(s=>{const o=s.o,ev=o.ev,c=colOf(ev),i0=days.indexOf(s.a),k=dayN(s.a,s.b)+1,u=unseen(ev);
-    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${!o.fz&&tmin(ev.time)!=null?`<span class="tm${rdc(u,'time','etime')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
+    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${!o.fz&&tmin(ev.time)!=null?`<span class="tm${rdc(u,'time','etime')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
   h+=`</div></div></div>`;
   /* 時間の格子 */
   h+=`<div class="wg" style="grid-template-columns:${colTpl};height:${24*hh}px"><div class="gut">${Array.from({length:23},(_,i)=>`<div style="top:${(i+1)*hh}px">${i+1}:00</div>`).join('')}</div>`;
@@ -572,7 +572,7 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
     if(isDay)for(let z=1;z<zones;z++)h+=`<div class="dzone" style="left:${z*ZW}px"></div>`;
     h+=per[di].map(o=>{const ev=o.ev,c=colOf(ev),u=unseen(ev);const top=o.st/60*hh,ht=Math.max(18,(o.et-o.st)/60*hh-2);
       const pos=isDay?`left:${o.col*ZW+2}px;width:${ZW-6}px`:`left:calc(${o.col/o.n*100}% + 1px);width:calc(${100/o.n}% - 3px)`;
-      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
+      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
     if(k===T){const now=new Date();h+=`<div class="nowl" style="top:${(now.getHours()*60+now.getMinutes())/60*hh}px"></div>`}
     h+=`</div>`});
   h+=`</div></div></div>`;
