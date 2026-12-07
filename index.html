@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.0.2</title>
+<title>訓練部ボード Ver.1.0.3</title>
 <style>
 :root{--line:#dadce0;--line2:#e8eaed;--txt:#1f2937;--sub:#6b7280;--pri:#1a73e8;--bg:#fff;--side:#f8fafc;--sat:#eef4ff;--sun:#fff1f1;--today:#1a73e8;--sel:#e8f0fe;--hh:44px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -115,11 +115,35 @@ table.st{border-collapse:collapse;width:100%}table.st th,table.st td{border:1px 
 #det .chg{color:#d93025!important;border-color:#d93025!important;box-shadow:0 0 0 1px #d93025;font-weight:700}
 #det .btn.pri.kf{box-shadow:0 0 0 3px rgba(26,115,232,.45);outline:2px solid #1a73e8;outline-offset:1px}
 fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacity:.6}
+/* 1.0.3：登録ウィンドウの配置 */
+#pop:has(.qf){max-width:none}
+.qf{position:relative}
+.qfi{position:absolute;display:flex;align-items:center;gap:6px;box-sizing:border-box;min-width:0}
+.qfi .qcap{font-size:12px;color:#5f6368;white-space:nowrap;flex:none}
+.qfi select,.qfi input.i{flex:1;min-width:0;height:100%;max-height:30px;border:1px solid var(--line);border-radius:5px;padding:2px 6px;font-size:13px;box-sizing:border-box;background:#fff}
+.qfi input[type=time].i{flex:1}
+.qfi textarea.i{flex:1;height:100%;border:1px solid var(--line);border-radius:5px;padding:4px 6px;font-size:13px;resize:none;box-sizing:border-box;align-self:stretch}
+.qfi.q-note{align-items:flex-start}
+.qfi input.qtitle{flex:1;min-width:0;width:auto!important}
+.qfi .qwhen{font-size:13px;color:#3c4043;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qfi .qshow{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}.qfi .qshow label{white-space:nowrap}
+.qfi .qlbl{font-size:12.5px;color:#3c4043;overflow:hidden}
+.qfi>.btn{width:100%;height:100%;padding:0 6px;white-space:nowrap;overflow:hidden}
+.qfd-wrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.qfd-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:12px}
+.qfd{position:relative;background-color:#fff;background-image:linear-gradient(#eef1f4 1px,transparent 1px),linear-gradient(90deg,#eef1f4 1px,transparent 1px);background-size:10px 10px;outline:1px dashed #9aa0a6;outline-offset:4px;margin:8px 8px 14px;box-shadow:0 4px 16px rgba(0,0,0,.12);border-radius:4px}
+.qfd .qfi{cursor:move;outline:1px dashed #bdc1c6;background:rgba(255,255,255,.75);user-select:none}
+.qfd .qfi *{pointer-events:none}
+.qfd .qfi:hover{outline-color:#1a73e8}.qfd .qfi.on{outline:2px solid #1a73e8;background:rgba(232,240,254,.75);z-index:2}
+.qfd .qfi .qrs{pointer-events:auto;position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;background:#1a73e8;border:1px solid #fff;border-radius:2px;cursor:nwse-resize;display:none}
+.qfd .qfi.on .qrs{display:block}
+.qfd-side{flex:1;min-width:240px}.qfd-pal>div{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid #f1f3f4;font-size:12.5px}.qfd-pal>div.used{color:#1a73e8}
+#setm .box:has(#qfd){width:min(1100px,96vw)}
 
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.0.2</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.0.3</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -298,7 +322,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.0.2';
+const APP_VER='1.0.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -562,17 +586,7 @@ function popEvent(o,x,y){const ev=o.ev,c=colOf(ev),can=canEdit(ev),u=unseen(ev),
   ${(ev.images||[]).length?`<div class="row"><span>🖼</span><span class="imgs${rc('images')}">${ev.images.slice(0,4).map(i=>`<figure><img data-img="${esc(i)}" data-a="lb"></figure>`).join('')}</span></div>`:''}
   ${ed.length?`<div class="warn">${esc(ed.join('・'))}さんが編集中です</div>`:''}
   <div class="meta">${ev.updatedAt?`更新 ${new Date(ev.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}</div></div>`,x,y);if(u){seenMark(ev.id);U._wkKeep=true;render()}}
-/* すぐ作る（題名と種類だけ） */
-function popQuick(q,x,y){if(!wok())return;U.quick=q;const S=SET();const kd=kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id;
-  const when=q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`;
-  showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb">
-  <input class="t" id="qTitle" placeholder="題名を入れて Enter" autocomplete="off">
-  <div class="row" style="margin-top:8px"><span>📅</span><span>${when}${q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日'}</span></div>
-  <div class="row"><span>🏷</span><select id="qKind">${S.kinds.map(k=>`<option value="${k.id}" ${k.id===kd?'selected':''}>${esc(k.name)}</option>`).join('')}</select></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" data-a="quickMore">詳しく書く</button><button class="btn pri" data-a="quickSave">保存</button></div></div>`,x,y)}
-function quickDraft(){const q=U.quick;const kd=$('#qKind').value;U.kind=kd;LS.set('kind',kd);
-  const D={id:K.rid('e'),kind:kd,writer:'',writerId:'',title:$('#qTitle').value.trim(),names:'',s:dE(q.sd),e:dE(q.ed),time:q.st!=null?m4(q.st):'',etime:q.st!=null?m4(q.et):'',conf:'ok',note:'',links:[],images:[]};
-  const k=kindOf(kd);if(k&&k.show&&!k.show.board)D.show={board:true};return D}
+/* すぐ作る窓（popQuick・quickDraft）は a9_form.js（配置を設定で決める） */
 function popDay(d,x,y){const list=occs(d,d).sort(occSort);
   showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><h3>${mdw(d)}${hol(d)?` <small style="color:#d93025">${esc(hol(d))}</small>`:''}</h3><div class="lst">
   ${list.map(o=>`<div data-a="pickOcc" data-key="${o.key}"><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${colOf(o.ev)};margin-right:6px"></i>${o.fz?'':tmin(o.ev.time)!=null?mtxt(tmin(o.ev.time))+' ':''}${esc(o.ev.title||'（題名なし）')} <small class="hint">${esc(kindName(o.ev.kind))}${o.ev.names?'・'+esc(o.ev.names):''}</small></div>`).join('')||'<div class="hint">イベントはありません</div>'}</div>
@@ -743,7 +757,7 @@ async function addImages(files){const t=U.det;if(!t||!files.length)return;if(!wo
 function openSettings(tab){U.stab=tab||U.stab||'base';let m=$('#setm');if(!m){m=document.createElement('div');m.id='setm';m.className='modal';document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)closeSettings()})}rSettings()}
 function closeSettings(){$('#setm')?.remove();render()}
 async function rSettings(){const m=$('#setm');if(!m)return;const tb=U.stab,S=SET();
-  const T=[['base','共同編集・名前'],['kinds','種類'],['people','人'],['sb','ScheduleBoard'],['data','データ・ゴミ箱']];
+  const T=[['base','共同編集・名前'],['kinds','種類'],['form','登録ウィンドウ'],['people','人'],['sb','ScheduleBoard'],['data','データ・ゴミ箱']];
   let b='';
   if(tb==='base'){const ai=K.mode==='folder'?await K.adminInfo().catch(()=>null):null;const dir=await META.get('dir');
     b+=`<div class="fr"><label>自分の名前</label><input class="t" id="sName" value="${esc(K.name)}" placeholder="例：山本"><button class="btn" data-a="sName">決める</button><span class="hint">イベントの「書いた人」になります。直す・消すのは書いた本人とまとめ役だけです。</span></div>`;
@@ -765,6 +779,7 @@ async function rSettings(){const m=$('#setm');if(!m)return;const tb=U.stab,S=SET
       <td><select data-s="kPlace" data-i="${i}"><option value="ev" ${k.place!=='trip'?'selected':''}>イベント欄</option><option value="trip" ${k.place==='trip'?'selected':''}>出張者欄</option></select></td>
       ${SHOWV.map(([v])=>`<td class="c"><input type="checkbox" data-s="kShow" data-i="${i}" data-v="${v}" ${k.show&&k.show[v]?'checked':''}></td>`).join('')}<td class="c">${used[k.id]||0}</td><td><button class="btn sm dng" data-a="kDel" data-i="${i}">消す</button></td></tr>`});
     b+=`</table><div class="fr"><input class="t" id="kNew" placeholder="新しい種類の名前"><button class="btn" data-a="kAdd">＋追加</button></div>`}
+  else if(tb==='form'){b+=qfDesign()}
   else if(tb==='people'){const P=PEOPLE();const act=P.filter(p=>p.active!==false).length;
     b+=`<div class="info">イベントの「人」は、この一覧から選びます。MRK の保存データ（MRK_データ.json）を読み込むと、名前・ふりがな・階級・所属・役割が入ります。2回目からは同じ人（MRK の番号）を上書きし、MRK にいなくなった人は「在籍していない」にします（消しません）。</div>
     <div class="fr"><button class="btn pri" data-a="impMrk">MRK の保存データから読み込む</button><span class="hint">在籍 ${act} 人${P.length>act?`・在籍していない ${P.length-act} 人`:''}</span><span class="sp"></span><input class="t" id="pFlt" placeholder="一覧を絞る" value="${esc(U.pFlt||'')}"></div>
@@ -839,7 +854,7 @@ const ACT={
   yday:el=>go('month',el.dataset.d),
   quick:(el,e)=>popQuick({sd:el.dataset.d,ed:el.dataset.d},e.clientX,e.clientY),
   more:(el,e)=>popDay(el.dataset.d,e.clientX,e.clientY),
-  quickSave:async()=>{const D=quickDraft();if(!D.title){$('#qTitle').focus();return}hidePop();if(await put(D)===true){toast('作りました');render()}},
+  quickSave:async()=>{const D=quickDraft();if(!quickOk(D)){toast('題名を入れてください');($('#qTitle')||$('#pop input'))?.focus();return}hidePop();if(await put(D)===true){toast('作りました');render()}},
   quickMore:()=>{const D=quickDraft();hidePop();openDetail(null,D)},
   create:()=>{if(!wok())return;const k=SET().kinds.find(x=>x.show&&x.show.board)||SET().kinds[0];const D={id:K.rid('e'),kind:kindOf(U.kind)?U.kind:k.id,writer:'',writerId:'',title:'',names:'',s:dE(U.sel),e:dE(U.sel),time:'',etime:'',conf:'ok',note:'',links:[],images:[]};openDetail(null,D)},
   hidePop:()=>hidePop(),
@@ -912,7 +927,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.closest('#det')){de
   else if(/^p(Name|Kana|Rank|Unit|Role|Act)$/.test(s||'')){const i=+t.dataset.i,f={pName:'name',pKana:'kana',pRank:'rank',pUnit:'unit',pRole:'role',pAct:'active'}[s];saveSet(S=>{const p=S.people[i];p[f]=f==='active'?t.checked:f==='role'?t.value.split(/[・、,，\s]+/).filter(Boolean):f==='name'?(t.value.trim()||p.name):t.value.trim()})}});
 document.addEventListener('keydown',e=>{const tg=e.target,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable;
   if(e.key==='Escape'){if($('#lb').style.display==='flex'){$('#lb').style.display='none';return}if($('#pop').style.display==='block'){hidePop();return}if(U.det){closeDetail();return}if($('#setm')){closeSettings();return}}
-  if(tg.id==='qTitle'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ACT.quickSave();return}
+  if(e.key==='Enter'&&!e.isComposing&&tg.closest&&tg.closest('#pop .qf')&&tg.tagName!=='TEXTAREA'&&tg.tagName!=='BUTTON'){e.preventDefault();ACT.quickSave();return}
   if(tg.id==='pQ'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();const f=$('#pRes [data-a="pAdd"]')||$('#pRes [data-a="pNewD"]');if(f)ACT[f.dataset.a](f);return}
   if(tg.id==='pNew'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();ACT.pNew();return}
   if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&U.det&&!$('.modal')&&$('#pop').style.display!=='block'&&!isField(tg)&&!(tg.tagName==='BUTTON'&&!tg.matches('[data-a="detSave"]'))){const b=$('#det [data-a="detSave"]');if(b){e.preventDefault();detSave();return}}
@@ -1155,5 +1170,118 @@ function noMarkBanner(){if(K.mode!=='folder'||K.mark)return;const b=$('#banner')
 async function placeMarkHere(){if(K.mode!=='folder'||!K.admin)return;if(K.mark){toast('もう目印があります');return}
   if(!await switchOk('ここを共有フォルダに決める','__new'))return;
   await K.placeMark(K.store.name);await setLock();$('#banner').style.display='none';toast('目印を置きました。ほかの人もこのフォルダを選べます。');render();if($('#setm'))rSettings()}
+
+/* ===== 訓練部ボード 本体（9）登録ウィンドウ（カレンダーを押すと出る窓）の配置を、設定で部品を動かして決める =====
+   K.settings.qform={w,h,items:[{id,t,x,y,w,h,cap,text}]}  t＝部品の種類（QF_PARTS）。位置と大きさは px（10px ごとに吸着） */
+const QF_GRID=10;
+const QF_PARTS={
+  title:{name:'題名',w:340,h:34,cap:''},
+  when:{name:'日時（表示だけ）',w:340,h:24,cap:''},
+  kind:{name:'種類（プルダウン）',w:170,h:30,cap:'種類'},
+  conf:{name:'確度（プルダウン）',w:150,h:30,cap:'確度'},
+  writer:{name:'記入者（一覧から・手入力）',w:220,h:30,cap:'記入者'},
+  people:{name:'人（一覧から・手入力）',w:340,h:30,cap:'人'},
+  time:{name:'時刻（はじめ〜おわり）',w:260,h:30,cap:'時刻'},
+  note:{name:'メモ',w:340,h:60,cap:'メモ'},
+  show:{name:'出す画面（チェック）',w:340,h:26,cap:''},
+  save:{name:'ボタン：保存',w:70,h:32,text:'保存'},
+  more:{name:'ボタン：詳しく書く',w:100,h:32,text:'詳しく書く'},
+  close:{name:'ボタン：やめる',w:80,h:32,text:'やめる'},
+  label:{name:'文字（見出し・説明）',w:160,h:22,text:'文字',multi:true}};
+const QF_DEF=()=>({w:360,h:150,items:[
+  {id:'title',t:'title',x:0,y:0,w:360,h:34,cap:''},
+  {id:'when',t:'when',x:0,y:40,w:360,h:24,cap:''},
+  {id:'kind',t:'kind',x:0,y:70,w:180,h:30,cap:'種類'},
+  {id:'more',t:'more',x:180,y:110,w:100,h:32,text:'詳しく書く'},
+  {id:'save',t:'save',x:290,y:110,w:70,h:32,text:'保存'}]});
+const QF=()=>{const f=K.settings&&K.settings.qform;return f&&f.items&&f.items.length?f:QF_DEF()};
+const qfSnap=v=>Math.round(v/QF_GRID)*QF_GRID;
+
+/* ---- 部品の中身（live＝本物の窓、それ以外＝設定画面の見本） ---- */
+function qfCtl(it,live,q){const S=SET(),dis=live?'':' disabled tabindex="-1"';const cap=it.cap?`<span class="qcap">${esc(it.cap)}</span>`:'';
+  const kd=live?q.kd:S.kinds[0].id;
+  switch(it.t){
+    case'title':return `${cap}<input class="t qtitle" ${live?'id="qTitle"':''} placeholder="題名を入れて Enter" autocomplete="off"${dis}>`;
+    case'when':return `${cap}<span class="qwhen">📅 ${live?q.when:'12月8日（火）　終日'}</span>`;
+    case'kind':return `${cap}<select ${live?'id="qKind"':''}${dis}>${S.kinds.map(k=>`<option value="${k.id}" ${k.id===kd?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
+    case'conf':return `${cap}<select ${live?'id="qConf"':''}${dis}>${Object.entries(CONF).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`;
+    case'writer':return `${cap}<input class="i" ${live?'id="qWriter" list="dlQW"':''} placeholder="${esc(K.name||'自分')}（操作した人）" autocomplete="off"${dis}>${live?`<datalist id="dlQW">${PEOPLE().filter(p=>p.active!==false).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`:''}`;
+    case'people':return `${cap}<input class="i" ${live?'id="qPeople" list="dlQP"':''} placeholder="名前・名前（一覧から選ぶか書く）" autocomplete="off"${dis}>${live?`<datalist id="dlQP">${PEOPLE().filter(p=>p.active!==false).map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`:''}`;
+    case'time':return `${cap}<input type="time" class="i" ${live?`id="qSt" value="${q.st!=null?mtxt(q.st):''}"`:''} step="300"${dis}><span>〜</span><input type="time" class="i" ${live?`id="qEt" value="${q.st!=null?mtxt(q.et):''}"`:''} step="300"${dis}>`;
+    case'note':return `${cap}<textarea class="i" ${live?'id="qNote"':''} placeholder="内容・連絡先など"${dis}></textarea>`;
+    case'show':{const k=kindOf(kd);return `${cap}<span class="qshow">${SHOWV.map(([v,n])=>`<label><input type="checkbox" ${live?`data-qs="${v}"`:''} ${(v==='board'||(k&&k.show&&k.show[v]))?'checked':''}${dis}>${n}</label>`).join('')}</span>`}
+    case'save':return `<button class="btn pri" ${live?'data-a="quickSave"':'tabindex="-1"'}>${esc(it.text||'保存')}</button>`;
+    case'more':return `<button class="btn" ${live?'data-a="quickMore"':'tabindex="-1"'}>${esc(it.text||'詳しく書く')}</button>`;
+    case'close':return `<button class="btn" ${live?'data-a="hidePop"':'tabindex="-1"'}>${esc(it.text||'やめる')}</button>`;
+    case'label':return `<span class="qlbl">${esc(it.text||'')}</span>`}return ''}
+const qfBox=it=>`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
+
+/* ---- 本物の窓 ---- */
+function popQuick(q,x,y){if(!wok())return;U.quick=q;const S=SET();const kd=kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id;
+  const when=(q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`)+(q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日');
+  const F=QF(),Q={...q,kd,when};
+  showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><div class="qf" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t}" style="${qfBox(it)}">${qfCtl(it,true,Q)}</div>`).join('')}</div>
+  ${F.items.some(it=>it.t==='save')?'':'<div class="hint" style="margin-top:4px">Enter で保存</div>'}</div>`,x,y);
+  const t=$('#qTitle')||$('#pop input,#pop select,#pop textarea');if(t)t.focus()}
+function quickDraft(){const q=U.quick,v=id=>{const e=$('#'+id);return e?e.value:null};
+  const kd=v('qKind')||(kindOf(U.kind)?U.kind:SET().kinds[0].id);U.kind=kd;LS.set('kind',kd);
+  const D={id:K.rid('e'),kind:kd,writer:'',writerId:'',title:(v('qTitle')||'').trim(),names:'',s:dE(q.sd),e:dE(q.ed),time:q.st!=null?m4(q.st):'',etime:q.st!=null?m4(q.et):'',conf:v('qConf')||'ok',note:(v('qNote')||'').trim(),links:[],images:[],people:[]};
+  const w=(v('qWriter')||'').trim();if(w){D.writer=w;const p=PEOPLE().find(x=>x.name===w);D.writerId=p?p.id:''}
+  const pp=v('qPeople');if(pp!=null&&pp.trim()){const ex=[];const P=PEOPLE(),nz=x=>String(x).replace(/\s/g,'');
+    pp.split(/[・、,，;；\/]+/).map(x=>x.trim()).filter(Boolean).forEach(n=>{const m=P.find(x=>nz(x.name)===nz(n)||nz(pDisp(x))===nz(n));if(m){if(!D.people.includes(m.id))D.people.push(m.id)}else ex.push(nz(n))});
+    D.extra=ex.join('・');D.names=P.length?namesOf(D):pp.trim()}
+  if($('#qSt')){const a=tmin(v('qSt')),b=tmin(v('qEt'));if(a==null){D.time='';D.etime=''}else{D.time=m4(a);D.etime=b!=null&&b>a?m4(b):''}}
+  const k=kindOf(kd);const cb=$$('#pop [data-qs]');
+  if(cb.length){D.show={};cb.forEach(c=>D.show[c.dataset.qs]=c.checked)}else if(k&&k.show&&!k.show.board)D.show={board:true};
+  return D}
+const quickOk=D=>D.title||D.names||D.note;
+
+/* ---- 設定画面：部品を動かして配置を決める ---- */
+function qfDesign(){const F=QF(),can=canSet(),sel=F.items.find(i=>i.id===U.qfSel);
+  const placed=new Set(F.items.map(i=>i.t));
+  let h=`<div class="info">カレンダーの空いているところを押したときに出る「登録ウィンドウ」の形を決めます。部品はドラッグで動かし、右下の角で大きさを変えます（10px ごとにそろいます）。選んだ部品は ← → ↑ ↓ で動かせ、Delete でしまえます。</div>
+  <div class="qfd-wrap"><div><div class="qfd-bar"><label>窓の幅 <input type="number" class="t" style="width:64px" data-s="qfW" value="${F.w}" step="10" min="200" max="800"></label><label>高さ <input type="number" class="t" style="width:64px" data-s="qfH" value="${F.h}" step="10" min="60" max="800"></label>
+    <button class="btn sm" data-a="qfFit">高さを部品に合わせる</button><button class="btn sm" data-a="qfTry">見本を開く</button><button class="btn sm dng" data-a="qfReset">初めの形に戻す</button></div>
+  <div class="qfd" id="qfd" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t} ${it.id===U.qfSel?'on':''}" data-qf="${it.id}" style="${qfBox(it)}" title="${esc(QF_PARTS[it.t].name)}">${qfCtl(it,false)}<i class="qrs" data-qrs="1"></i></div>`).join('')}</div></div>
+  <div class="qfd-side"><h4>部品</h4><div class="qfd-pal">${Object.entries(QF_PARTS).map(([t,p])=>{const on=placed.has(t)&&!p.multi;return `<div class="${on?'used':''}">${esc(p.name)} ${on?`<button class="btn sm" data-a="qfRm" data-t="${t}">しまう</button>`:`<button class="btn sm" data-a="qfAdd" data-t="${t}">＋置く</button>`}</div>`}).join('')}</div>`;
+  if(sel){const P=QF_PARTS[sel.t];h+=`<h4>選んでいる部品：${esc(P.name)}</h4>
+    ${'cap' in P?`<div class="fr"><label>見出し</label><input class="t" data-s="qfCap" value="${esc(sel.cap||'')}" placeholder="（なし）"></div>`:''}
+    ${'text' in P?`<div class="fr"><label>${sel.t==='label'?'文字':'ボタンの文字'}</label><input class="t" data-s="qfText" value="${esc(sel.text||'')}"></div>`:''}
+    <div class="fr"><label>位置</label>横 <input type="number" class="t" style="width:60px" data-s="qfX" value="${sel.x}" step="10"> 縦 <input type="number" class="t" style="width:60px" data-s="qfY" value="${sel.y}" step="10"></div>
+    <div class="fr"><label>大きさ</label>幅 <input type="number" class="t" style="width:60px" data-s="qfIW" value="${sel.w}" step="10"> 高さ <input type="number" class="t" style="width:60px" data-s="qfIH" value="${sel.h}" step="10"></div>
+    <div class="fr"><label></label><button class="btn sm dng" data-a="qfRmSel">この部品をしまう</button></div>`}
+  else h+=`<div class="hint" style="margin-top:8px">部品をクリックすると、見出し・文字・位置・大きさを直せます。</div>`;
+  h+=`${F.items.some(i=>i.t==='title')?'':'<div class="warn">題名の部品がありません。題名なしでも「人」か「メモ」が入っていれば保存できます。</div>'}${F.items.some(i=>i.t==='save')?'':'<div class="hint">保存ボタンがないときは Enter で保存します。</div>'}</div></div>`;
+  return h}
+function qfSave(fn){if(!canSet()){toast('設定はまとめ役だけが変えられます');rSettings();return}const F=JSON.parse(JSON.stringify(QF()));fn(F);
+  F.items.forEach(i=>{i.w=Math.max(QF_GRID*3,Math.min(F.w,i.w));i.h=Math.max(QF_GRID*2,i.h);i.x=Math.max(0,Math.min(F.w-i.w,i.x));i.y=Math.max(0,i.y)});
+  F.h=Math.max(F.h,...F.items.map(i=>i.y+i.h));saveSet(S=>{S.qform=F})}
+function qfFree(F,w,h){for(let y=0;y<2000;y+=QF_GRID)for(let x=0;x+w<=F.w;x+=QF_GRID){if(!F.items.some(i=>x<i.x+i.w&&x+w>i.x&&y<i.y+i.h&&y+h>i.y))return{x,y}}return{x:0,y:F.h}}
+Object.assign(ACT,{
+  qfAdd:el=>qfSave(F=>{const t=el.dataset.t,P=QF_PARTS[t];const w=Math.min(P.w,F.w),p=qfFree(F,w,P.h);const id=P.multi?t+K.rid():t;F.items.push({id,t,...p,w,h:P.h,cap:P.cap,text:P.text});U.qfSel=id}),
+  qfRm:el=>qfSave(F=>{F.items=F.items.filter(i=>i.t!==el.dataset.t)}),
+  qfRmSel:()=>qfSave(F=>{F.items=F.items.filter(i=>i.id!==U.qfSel);U.qfSel=''}),
+  qfFit:()=>qfSave(F=>{F.h=Math.max(60,...F.items.map(i=>i.y+i.h))}),
+  qfReset:()=>{if(confirm('登録ウィンドウを初めの形に戻しますか。'))qfSave(F=>{Object.assign(F,QF_DEF())})},
+  qfTry:()=>{const d=U.sel;popQuick({sd:d,ed:d},innerWidth/2-QF().w/2,120)}});
+document.addEventListener('change',e=>{const t=e.target,s=t.dataset.s;if(!s||!/^qf/.test(s))return;const v=t.value,n=qfSnap(+v||0);
+  qfSave(F=>{if(s==='qfW')F.w=Math.max(200,Math.min(800,n));else if(s==='qfH')F.h=Math.max(60,n);else{const it=F.items.find(i=>i.id===U.qfSel);if(!it)return;
+    if(s==='qfCap')it.cap=v.trim();else if(s==='qfText')it.text=v.trim();else if(s==='qfX')it.x=n;else if(s==='qfY')it.y=n;else if(s==='qfIW')it.w=n;else if(s==='qfIH')it.h=n}})});
+/* ドラッグ：動かす・大きさを変える */
+let QD=null;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#qfd .qfi');if(!b){if(e.target.id==='qfd'&&U.qfSel){U.qfSel='';rSettings()}return}if(e.button!==0)return;e.preventDefault();
+  const id=b.dataset.qf;if(U.qfSel!==id){U.qfSel=id;$$('#qfd .qfi').forEach(x=>x.classList.toggle('on',x===b))}
+  if(!canSet())return;QD={id,b,rs:!!e.target.dataset.qrs,x0:e.clientX,y0:e.clientY,l:b.offsetLeft,t:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight,moved:false}});
+document.addEventListener('pointermove',e=>{if(!QD)return;const dx=e.clientX-QD.x0,dy=e.clientY-QD.y0;if(!QD.moved&&Math.hypot(dx,dy)<3)return;QD.moved=true;const W=$('#qfd').clientWidth;
+  if(QD.rs){QD.nw=Math.max(30,Math.min(W-QD.l,qfSnap(QD.w+dx)));QD.nh=Math.max(20,qfSnap(QD.h+dy));QD.b.style.width=QD.nw+'px';QD.b.style.height=QD.nh+'px'}
+  else{QD.nx=Math.max(0,Math.min(W-QD.w,qfSnap(QD.l+dx)));QD.ny=Math.max(0,qfSnap(QD.t+dy));QD.b.style.left=QD.nx+'px';QD.b.style.top=QD.ny+'px';
+    const d=$('#qfd');if(QD.ny+QD.h>d.clientHeight)d.style.height=(QD.ny+QD.h)+'px'}});
+document.addEventListener('pointerup',()=>{const d=QD;QD=null;if(!d)return;if(!d.moved){rSettings();return}
+  qfSave(F=>{const it=F.items.find(i=>i.id===d.id);if(!it)return;if(d.rs){it.w=d.nw;it.h=d.nh}else{it.x=d.nx;it.y=d.ny}})});
+/* キー：選んだ部品を矢印で動かす、Delete でしまう */
+document.addEventListener('keydown',e=>{if(!$('#qfd')||!U.qfSel||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(m){e.preventDefault();e.stopPropagation();qfSave(F=>{const it=F.items.find(i=>i.id===U.qfSel);if(!it)return;if(e.shiftKey){it.w+=m[0]*QF_GRID;it.h+=m[1]*QF_GRID}else{it.x+=m[0]*QF_GRID;it.y+=m[1]*QF_GRID}})}
+  else if(e.key==='Delete'){e.preventDefault();ACT.qfRmSel()}},true);
 
 </script></body></html>
