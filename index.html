@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.0.5</title>
+<title>訓練部ボード Ver.1.0.6</title>
 <style>
 :root{--line:#dadce0;--line2:#e8eaed;--txt:#1f2937;--sub:#6b7280;--pri:#1a73e8;--bg:#fff;--side:#f8fafc;--sat:#eef4ff;--sun:#fff1f1;--today:#1a73e8;--sel:#e8f0fe;--hh:44px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -151,11 +151,28 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .has-ppl .q-people .qpp-c{display:none}
 .qfi.q-ppl{align-items:flex-start}
 .qpp-show{flex:1;min-width:0;align-self:stretch;overflow:auto;border:1px dashed var(--line);border-radius:5px;padding:3px 4px;box-sizing:border-box}
+.qper{display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.qper button{border:1px solid var(--line);background:#fff;border-radius:5px;height:28px;padding:0 7px;font-size:13px;cursor:pointer;white-space:nowrap}
+.qper button:hover{background:#f1f3f4}.qper .qpt{font-variant-numeric:tabular-nums;font-weight:600;color:#1a73e8}.qper .qpto{color:#5f6368}
+.qov{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:200;display:flex;align-items:center;justify-content:center}
+.qovb{background:#fff;border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,.3);padding:16px 18px 12px}
+.qov-f{display:flex;align-items:center;gap:6px;margin-top:10px}
+.qcal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}.qcal-lbl,.qck-lbl{font-size:12px;color:#5f6368;margin-bottom:6px}
+.qcal table{border-collapse:collapse}.qcal th{font-size:11px;color:#5f6368;font-weight:400;width:36px;height:24px}.qcal th.sun{color:#d93025}.qcal th.sat{color:#1967d2}
+.qcal td button{width:34px;height:34px;border:0;border-radius:50%;background:none;cursor:pointer;font-size:13px}
+.qcal td button:hover{background:#f1f3f4}.qcal td button.out{color:#bdc1c6}.qcal td button.sun{color:#d93025}.qcal td button.sat{color:#1967d2}
+.qcal td button.t{box-shadow:inset 0 0 0 1px #1a73e8}.qcal td button.on{background:#1a73e8;color:#fff}
+.qclk{width:256px}.qck-big{display:flex;align-items:center;justify-content:center;gap:4px;font-size:44px;margin-bottom:10px}
+.qck-big b{font-weight:400;padding:2px 10px;border-radius:8px;background:#f1f3f4;cursor:pointer;font-variant-numeric:tabular-nums}.qck-big b.on{background:#d3e3fd;color:#0b57d0}
+.qck-dial{touch-action:none;cursor:pointer;user-select:none}.qck-svg{display:block}
+.qck-bg{fill:#eef1f4}.qck-hand{stroke:#1a73e8;stroke-width:2}.qck-dot{fill:#1a73e8}.qck-knob{fill:#1a73e8}
+.qck-n{font-size:15px;text-anchor:middle;dominant-baseline:central;fill:#202124;pointer-events:none}.qck-n.in{font-size:12px;fill:#5f6368}.qck-n.on{fill:#fff}
+.qck-kb{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:20px 0}.qck-kb label{display:flex;flex-direction:column;font-size:12px;color:#5f6368}.qck-kb input{width:70px;font-size:28px;text-align:center}
 
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.0.5</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.0.6</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -334,7 +351,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.0.5';
+const APP_VER='1.0.6';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -400,7 +417,8 @@ const fuzzy=ev=>ev.s.p!=='d'||ev.e.p!=='d';
 const endTxt=e=>{const mo=+e.m.slice(5);return e.p==='d'?`${mo}/${e.d}`:`${mo}月${{j0:'上旬',j1:'中旬',j2:'下旬',m:'中'}[e.p]}`};
 function periodTxt(ev,o){if(o&&!fuzzy(ev)){return o.sd===o.ed?mdw(o.sd):`${mdw(o.sd)} 〜 ${mdw(o.ed)}`}
   const s=ev.s,e=ev.e;if(s.m===e.m&&s.p===e.p&&(s.p!=='d'||s.d===e.d))return s.p==='m'?`${+s.m.slice(5)}月（日未定）`:endTxt(s);return `${endTxt(s)} 〜 ${endTxt(e)}`}
-function timeTxt(ev){const a=tmin(ev.time),b=tmin(ev.etime);return a==null?'終日':b!=null&&b>a?`${mtxt(a)}〜${mtxt(b)}`:mtxt(a)}
+function timeTxt(ev){const a=tmin(ev.time),b=tmin(ev.etime);if(a==null)return'終日';const multi=ev.s&&ev.e&&JSON.stringify(ev.s)!==JSON.stringify(ev.e);
+  if(multi&&b!=null)return `はじめ ${mtxt(a)}・おわり ${mtxt(b)}`;return b!=null&&b>a?`${mtxt(a)}〜${mtxt(b)}`:mtxt(a)}
 
 /* ---- 繰り返し rr={freq:'daily'|'weekly'|'monthly'|'yearly',interval,byday:[0..6],until:'YYYY-MM-DD',count}
    この回だけ直したもの＝別のイベント（rid＝元のid、rdate＝その回の日）。消した回は exdates */
@@ -1077,15 +1095,25 @@ function writerField(D,can){const legacy=!D.writer&&D.role?writerOf({role:D.role
 
 /* ---- 付箋：日・週・月・年それぞれの画面に、本物の付箋のように好きな場所へ貼る。
    n={id,view:'day'|'week'|'month'|'year',key（その日・週の月曜・月・年）,x,y（画面の幅・高さに対する割合）,text,color,by}
-   前の版の付箋（date だけのもの）は、その月の画面の日のところに出す（動かすと新しい形になる） ---- */
+   前の版の付箋（date だけのもの）は、その月の画面の日のところに出す（動かすと新しい形になる）
+   週と日の付箋は日に結び付ける：n.date（その日）・dx（その日の列の中の横の位置 0〜1）・y。週の画面と、その日の画面の両方に出る ---- */
 const NOTE_W=160,NC=['#fff8c5','#fde2e4','#dbeafe','#dcfce7','#ede9fe'];
 const noteKey=(v=U.view,s=U.sel)=>v==='month'?ymOf(s):v==='week'?ds(monday(pd(s))):v==='year'?s.slice(0,4):s;
 function noteFrame(v,k){if(v==='month')return `${k.slice(0,4)}年${+k.slice(5)}月`;if(v==='year')return `${k}年`;if(v==='week')return `${md(k)}〜${md(addS(k,6))}の週`;return mdw(k)}
-const noteFr=n=>n.view?noteFrame(n.view,n.key):noteFrame('month',ymOf(n.date||U.sel));
-function notesHere(){const v=U.view,k=noteKey();return [...K.notes.values()].filter(n=>n.view?n.view===v&&n.key===k:(v==='month'&&n.date&&ymOf(n.date)===k))}
+/* 日に結び付いた付箋（週・日の画面で貼ったもの）。前の版の日の付箋は key がその日 */
+const noteTD=n=>(n.view==='week'&&n.date)||n.view==='day';
+const noteDay=n=>n.date||n.key;
+const noteFr=n=>noteTD(n)?mdw(noteDay(n)):n.view?noteFrame(n.view,n.key):noteFrame('month',ymOf(n.date||U.sel));
+function notesHere(){const v=U.view,k=noteKey();return [...K.notes.values()].filter(n=>{
+  if(v==='week'){if(noteTD(n)){const d=noteDay(n);return d>=k&&d<=addS(k,6)}return n.view==='week'&&n.key===k}
+  if(v==='day')return noteTD(n)&&noteDay(n)===k;
+  return n.view?n.view===v&&n.key===k:(v==='month'&&n.date&&ymOf(n.date)===k)})}
+/* その日の列（見出し）の位置。画面の左右は付箋の層からの位置 */
+function noteCol(d,r0){const h=$(`#view .wdhd[data-d="${d}"]`);if(!h)return null;const r=h.getBoundingClientRect();return{l:r.left-r0.left,w:r.width}}
 function rNotes(){const L=$('#nlay');if(!L)return;const W=L.clientWidth,H=L.clientHeight,r0=L.getBoundingClientRect();
   L.innerHTML=notesHere().map(n=>{let x=10,y=10;
-    if(n.view){x=n.x*W;y=n.y*H}else{const c=$(`#view .mc[data-d="${n.date}"]`);if(c){const r=c.getBoundingClientRect();x=r.right-r0.left-NOTE_W-4;y=r.top-r0.top+22}}
+    if(noteTD(n)){const c=noteCol(noteDay(n),r0);const dx=n.dx!=null?n.dx:(n.x||0);x=c?c.l+dx*Math.max(0,c.w-NOTE_W):(n.x||0)*W;y=n.y*H}
+    else if(n.view){x=n.x*W;y=n.y*H}else{const c=$(`#view .mc[data-d="${n.date}"]`);if(c){const r=c.getBoundingClientRect();x=r.right-r0.left-NOTE_W-4;y=r.top-r0.top+22}}
     x=Math.max(0,Math.min(W-NOTE_W,x));y=Math.max(0,Math.min(H-30,y));
     return `<div class="snote" data-note="${n.id}" style="left:${x}px;top:${y}px;width:${NOTE_W}px;background:${n.color||NC[0]}" title="${esc(n.text)}${n.by?'\n（'+esc(n.by)+'さん）':''}">${esc(n.text)}</div>`}).join('')}
 function noteDrag(D,e){const el=D.el,L=$('#nlay');if(D.nx0==null){D.nx0=parseFloat(el.style.left)||0;D.ny0=parseFloat(el.style.top)||0}
@@ -1093,18 +1121,24 @@ function noteDrag(D,e){const el=D.el,L=$('#nlay');if(D.nx0==null){D.nx0=parseFlo
   el.style.left=x+'px';el.style.top=y+'px';D.nx=x;D.ny=y}
 async function noteDrop(D){const n=K.notes.get(D.id);if(!n||D.nx==null)return;
   if(!canEdit(n)){toast(denyTxt(n));render();return}if(!wok()){render();return}
-  const L=$('#nlay');const N={...n,view:n.view||'month',key:n.view?n.key:ymOf(n.date),x:D.nx/L.clientWidth,y:D.ny/L.clientHeight};delete N.date;
+  const L=$('#nlay');let N;
+  if(U.view==='week'||U.view==='day'){const r0=L.getBoundingClientRect(),cx=D.nx+NOTE_W/2;let best=null;
+    $$('#view .wdhd[data-d]').forEach(h=>{const r=h.getBoundingClientRect(),l=r.left-r0.left;const dist=cx<l?l-cx:cx>l+r.width?cx-l-r.width:0;if(!best||dist<best.dist)best={d:h.dataset.d,l,w:r.width,dist}});
+    if(!best){render();return}
+    const dx=best.w>NOTE_W?Math.max(0,Math.min(1,(D.nx-best.l)/(best.w-NOTE_W))):0;
+    N={...n,view:U.view,key:noteKey(),date:best.d,dx,x:D.nx/L.clientWidth,y:D.ny/L.clientHeight}}
+  else{N={...n,view:n.view||'month',key:n.view?n.key:ymOf(n.date),x:D.nx/L.clientWidth,y:D.ny/L.clientHeight};delete N.date}
   await K.putNote(N);render()}
-function openNote(id,x,y){const n=id?K.notes.get(id):{id:'',view:U.view,key:noteKey(),text:'',color:NC[0]};if(!n)return;const can=canEdit(n);U.note={...n};
+function openNote(id,x,y){const n=id?K.notes.get(id):{id:'',view:U.view,key:noteKey(),text:'',color:NC[0],...(U.view==='week'||U.view==='day'?{date:U.sel}:{})};if(!n)return;const can=canEdit(n);U.note={...n};
   showPop(`<div class="ph">${id&&can?`<button class="ib" data-a="noteDel" data-id="${id}" title="はがす">🗑</button>`:''}<button class="ib" data-a="hidePop">✕</button></div><div class="pb">
-  <div class="row"><span>📌</span><span>${esc(noteFr(n))}の付箋<br><small class="hint">貼った後はドラッグで好きな場所へ動かせます（${({day:'日',week:'週',month:'月',year:'年'})[n.view||'month']}の外には出ません）</small></span></div>
+  <div class="row"><span>📌</span><span>${esc(noteFr(n))}の付箋<br><small class="hint">${noteTD(n)?'週の画面と、この日の画面の両方に出ます。週の画面でほかの日へドラッグすると、その日の付箋になります。':`貼った後はドラッグで好きな場所へ動かせます（${({day:'日',week:'週',month:'月',year:'年'})[n.view||'month']}の外には出ません）`}</small></span></div>
   <textarea id="nText" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px;background:${n.color||NC[0]}" ${can?'':'disabled'} placeholder="付箋に書くこと">${esc(n.text)}</textarea>
   <div class="cols" style="margin:6px 0">${NC.map(c=>`<b class="${c===n.color?'on':''}" style="background:${c};border-color:${c===n.color?'#202124':'#ccc'}" data-a="noteCol" data-c="${c}"></b>`).join('')}</div>
   ${n.text&&LINK_RE.test(n.text)?`<div class="notefmt hint">${linkify(n.text)}</div>`:''}
   ${n.by?`<div class="meta">${esc(n.by)}さん</div>`:''}
   ${can?`<div style="display:flex;justify-content:flex-end"><button class="btn pri" data-a="noteSave">${id?'直す':'貼る'}</button></div>`:`<div class="hint">${denyTxt(n)}</div>`}</div>`,x,y)}
 async function noteSave(){if(!wok())return;const n=U.note,t=$('#nText').value.trim();if(!t){toast('付箋に書くことを入れてください');return}n.text=t;
-  if(!n.id){n.id=K.rid('n');const L=$('#nlay'),W=L.clientWidth||800,H=L.clientHeight||600,k=notesHere().length%6;n.x=Math.max(0,(W/2-NOTE_W/2)/W+k*0.02);n.y=Math.min(0.8,0.12+k*0.05)}
+  if(!n.id){n.id=K.rid('n');const L=$('#nlay'),W=L.clientWidth||800,H=L.clientHeight||600,k=notesHere().length%6;n.x=Math.max(0,(W/2-NOTE_W/2)/W+k*0.02);n.y=Math.min(0.8,0.12+k*0.05);if(noteTD(n))n.dx=U.view==='day'?0.5:0}
   hidePop();await K.putNote({...n});render()}
 
 /* ---- 自分がまだ見ていない変更（共有フォルダで使うとき）
@@ -1146,6 +1180,7 @@ document.addEventListener('focusin',()=>{if(U.det)saveHi()});document.addEventLi
 function detMarkChg(){const t=U.det;if(!t||!t.chg||t.chg.nw)return;const M={title:['title'],kind:['kind'],conf:['conf'],writer:['writer'],s:['sp','sd','sm'],e:['ep','ed','em'],time:['time','allday'],etime:['etime'],rr:['freq','iv','byday','rend','until','count'],note:['note'],links:['lku','lkl']};
   for(const f of t.chg.f){(M[f]||[]).forEach(k=>$$(`#det [data-f="${k}"]`).forEach(el=>el.classList.add('chg')));
     if(f==='names')$$('#det .pbox').forEach(el=>el.classList.add('chg'));if(f==='images')$$('#det .imgs').forEach(el=>el.classList.add('chg'))}}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='wgw'&&(U.view==='week'||U.view==='day'))rNotes()},true);
 
 /* ===== 訓練部ボード 本体（8）共有フォルダの目印・まとめ役だけの設定 =====
    ・目印（訓練部ボード_目印.json）のあるフォルダだけにつなげる。上の階層を選んだら、下の階層から目印を探す。
@@ -1213,6 +1248,7 @@ const QF_PARTS={
   people:{name:'人（一覧から選んで追加）',w:340,h:64,cap:'人'},
   ppl:{name:'追加した人（表示）',w:340,h:40,cap:'入れた人'},
   time:{name:'時刻（はじめ〜おわり）',w:260,h:30,cap:'時刻'},
+  period:{name:'期間（日時〜日時・カレンダーと時計）',w:360,h:30,cap:'期間'},
   note:{name:'メモ（複数行）',w:340,h:60,cap:'メモ'},
   num:{name:'整数のボックス',w:140,h:30,cap:'数'},
   show:{name:'出す画面（チェック）',w:340,h:26,cap:''},
@@ -1246,6 +1282,7 @@ function qfCtl(it,live,q){const S=SET(),dis=live?'':' disabled tabindex="-1"',a=
     case'kind':return `${cap}<select${a}${dis}>${S.kinds.map(k=>`<option value="${k.id}" ${k.id===kd?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
     case'conf':return `${cap}<select${a}${dis}>${Object.entries(CONF).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`;
     case'writer':return `${cap}<input class="i"${a} ${live?'list="dlQW"':''} placeholder="${esc(K.name||'自分')}（操作した人）" autocomplete="off"${dis}>${live?`<datalist id="dlQW">${P.map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`:''}`;
+    case'period':return `${cap}<span class="qper"${a}>${qpHtml(live)}</span>`;
     case'ppl':return `${cap}<div class="qpp-c qpp-show">${live?qpChips():'<span class="pchip">佐々木 健一<b>×</b></span><span class="pchip">大原 誠<b>×</b></span>'}</div>`;
     case'people':{const G={};P.forEach(p=>(G[p.unit||'（所属なし）']??=[]).push(p));const gs=Object.keys(G);
       const opt=p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`;
@@ -1263,7 +1300,7 @@ function qfCtl(it,live,q){const S=SET(),dis=live?'':' disabled tabindex="-1"',a=
 const qfBox=it=>`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
 
 /* ---- 本物の窓 ---- */
-function popQuick(q,x,y,keep){if(!wok())return;U.quick=q;if(!keep)U.quickPP=[];const S=SET();const kd=keep&&keep.kd||(kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id);
+function popQuick(q,x,y,keep){if(!wok())return;U.quick=q;if(!keep){U.quickPP=[];qpInit(q)}const S=SET();const kd=keep&&keep.kd||(kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id);
   const when=(q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`)+(q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日');
   const F=QF(kd),Q={...q,kd,when};U.quickF=F;U.quickKd=kd;
   showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><div class="qf ${F.items.some(i=>i.t==='ppl')?'has-ppl':''}" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t}" style="${qfBox(it)}">${qfCtl(it,true,Q)}</div>`).join('')}</div>
@@ -1272,8 +1309,8 @@ function popQuick(q,x,y,keep){if(!wok())return;U.quick=q;if(!keep)U.quickPP=[];c
   const t=$('#pop .q-title input')||$('#pop .qf input:not([type=checkbox]),#pop .qf textarea');if(t&&!keep)t.focus()}
 /* 入れた値を部品の種類と見出しで覚え、種類を変えて窓を作り直しても残す */
 const qfVK=(it,el)=>it.t+'|'+(it.t==='num'?qfKey(it):'')+'|'+(el.dataset.p||'')+'|'+(el.dataset.qs||'');
-function qfVals(){const v={};$$('#pop [data-q]').forEach(el=>{const it=U.quickF.items.find(i=>i.id===el.dataset.q);if(!it||it.t==='people')return;v[qfVK(it,el)]=el.type==='checkbox'?el.checked:el.value});return v}
-function qfRestore(v){$$('#pop [data-q]').forEach(el=>{const it=U.quickF.items.find(i=>i.id===el.dataset.q);if(!it||it.t==='kind'||it.t==='people')return;const k=qfVK(it,el);if(k in v){if(el.type==='checkbox'){if(it.t!=='show')el.checked=v[k]}else el.value=v[k]}})}
+function qfVals(){const v={};$$('#pop [data-q]').forEach(el=>{const it=U.quickF.items.find(i=>i.id===el.dataset.q);if(!it||it.t==='people'||it.t==='period')return;v[qfVK(it,el)]=el.type==='checkbox'?el.checked:el.value});return v}
+function qfRestore(v){$$('#pop [data-q]').forEach(el=>{const it=U.quickF.items.find(i=>i.id===el.dataset.q);if(!it||it.t==='kind'||it.t==='people'||it.t==='period')return;const k=qfVK(it,el);if(k in v){if(el.type==='checkbox'){if(it.t!=='show')el.checked=v[k]}else el.value=v[k]}})}
 /* 人：一覧から選んで「追加」。選んだ人は U.quickPP（人の id の並び） */
 function qpChips(){return (U.quickPP||[]).map(id=>{const p=personOf(id);return `<span class="pchip">${esc(p?pDisp(p)||p.name:'（不明）')}<b data-a="qpRm" data-id="${esc(id)}">×</b></span>`}).join('')||'<span class="hint">まだだれも入っていません</span>'}
 function qpAdd(){const s=$('#pop .q-people select');if(!s||!s.value)return;U.quickPP=U.quickPP||[];if(!U.quickPP.includes(s.value))U.quickPP.push(s.value);s.value='';$$('#pop .qpp-c').forEach(c=>c.innerHTML=qpChips());s.focus()}
@@ -1287,6 +1324,7 @@ function quickDraft(){const q=U.quick,F=U.quickF||QF(U.quickKd),get=(t,p,qs)=>{f
   const w=(val('writer')||'').trim();if(w){D.writer=w;const p=PEOPLE().find(x=>x.name===w);D.writerId=p?p.id:''}
   if(get('people')){const s=get('people');if(s.value&&!(U.quickPP||[]).includes(s.value))(U.quickPP=U.quickPP||[]).push(s.value);D.people=[...(U.quickPP||[])];D.names=namesOf(D)}
   if(get('time','s')){const a=tmin(val('time','s')),b=tmin(val('time','e'));if(a==null){D.time='';D.etime=''}else{D.time=m4(a);D.etime=b!=null&&b>a?m4(b):''}}
+  if(get('period')&&U.qPer){const P=U.qPer;D.s=dE(P.sd);D.e=dE(P.ed);D.time=m4(P.st);D.etime=m4(P.et)}
   const k=kindOf(kd);const sh=get('show');
   if(sh){D.show={};SHOWV.forEach(([v])=>{const c=get('show',null,v);D.show[v]=!!(c&&c.checked)})}else if(k&&k.show&&!k.show.board)D.show={board:true};
   const fl={};F.items.forEach(it=>{if(qfBind(F,it)!=='field')return;const el=$(`#pop [data-q="${it.id}"]`);if(!el)return;let v=el.value.trim();if(it.t==='num'){if(v==='')return;v=Math.trunc(Number(v));if(!isFinite(v))return}else if(!v)return;fl[qfKey(it)]=v});
@@ -1357,5 +1395,74 @@ document.addEventListener('keydown',e=>{if(!$('#qfd')||!U.qfSel||/^(INPUT|TEXTAR
   const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(m){e.preventDefault();e.stopPropagation();qfSave(F=>{const it=F.items.find(i=>i.id===U.qfSel);if(!it)return;if(e.shiftKey){it.w+=m[0]*QF_GRID;it.h+=m[1]*QF_GRID}else{it.x+=m[0]*QF_GRID;it.y+=m[1]*QF_GRID}})}
   else if(e.key==='Delete'){e.preventDefault();ACT.qfRmSel()}},true);
+
+
+/* ---- 部品「期間」：mm/dd hh:mm 〜 mm/dd hh:mm
+   はじめはカレンダーで押した日時（日だけのときは 9:00）、おわりは押した位置＋1時間（ドラッグで範囲を選んだときはその終わり）。
+   日はカレンダーのボタン、時刻は Android の目覚ましのような丸い文字盤（時→分の順、外側 1〜12・内側 13〜23 と 00、分は 5 分ごと） ---- */
+const qpMD=s=>`${p2(+s.slice(5,7))}/${p2(+s.slice(8,10))}`;
+const qpAbs=(d,m)=>dayN('2000-01-01',d)*1440+m;
+function qpInit(q){const st=q.st!=null?q.st:9*60;let ed=q.ed,et=q.st!=null?q.et:st+60;if(q.st!=null&&(et==null||et<=st||(et>=1440&&st+60>1440)))et=st+60;
+  if(et>=1440){ed=addS(ed,Math.floor(et/1440));et%=1440}U.qPer={sd:q.sd,st,ed,et}}
+/* おわりがはじめより前にならないようにする（はじめを動かしたときは長さを保つ） */
+function qpFix(prev,which){const P=U.qPer;if(which==='s'&&prev){const len=qpAbs(prev.ed,prev.et)-qpAbs(prev.sd,prev.st);let e=qpAbs(P.sd,P.st)+Math.max(5,len);const base=qpAbs(P.sd,0);P.ed=addS(P.sd,Math.floor((e-base)/1440));P.et=(e-base)%1440}
+  if(qpAbs(P.ed,P.et)<=qpAbs(P.sd,P.st)){let e=P.st+60;P.ed=P.sd;if(e>=1440){P.ed=addS(P.sd,1);e-=1440}P.et=e;toast('おわりは、はじめより後にしてください（1時間後にしました）')}}
+function qpHtml(live){const P=live&&U.qPer?U.qPer:{sd:'2026-12-08',st:600,ed:'2026-12-08',et:660};const a=live?'':' tabindex="-1" disabled';
+  const b=(w,d,m)=>`<button class="qpd"${live?` data-a="qpCal" data-w="${w}"`:a} title="日を選ぶ">📅 ${qpMD(d)}</button><button class="qpt"${live?` data-a="qpClk" data-w="${w}"`:a} title="時刻を選ぶ">${mtxt(m)}</button>`;
+  return `${b('s',P.sd,P.st)}<span class="qpto">〜</span>${b('e',P.ed,P.et)}`}
+function qpRefresh(){$$('#pop .qper').forEach(x=>x.innerHTML=qpHtml(true));const w=$('#pop .qwhen');if(w&&U.qPer){const P=U.qPer;w.textContent=`📅 ${P.sd===P.ed?mdw(P.sd):mdw(P.sd)+' 〜 '+mdw(P.ed)}　${mtxt(P.st)}〜${mtxt(P.et)}`}}
+const qpOv=html=>{$$('#pop .qov').forEach(x=>x.remove());const d=document.createElement('div');d.className='qov';d.innerHTML=`<div class="qovb">${html}</div>`;$('#pop').appendChild(d);return d};
+const qpClose=()=>{$$('#pop .qov').forEach(x=>x.remove());U.qpCal=null;U.qpClk=null};
+
+/* カレンダー */
+function qpCalOpen(w){const P=U.qPer;const d=w==='s'?P.sd:P.ed;U.qpCal={w,ym:d.slice(0,7)};qpCalDraw()}
+function qpCalDraw(){const C=U.qpCal,P=U.qPer,cur=C.w==='s'?P.sd:P.ed,T=todayS();const f=pd(C.ym+'-01'),st=monday(f);
+  let h=`<div class="qcal"><div class="qcal-h"><button class="ib" data-a="qpCalMv" data-n="-1">‹</button><b>${f.getFullYear()}年${f.getMonth()+1}月</b><button class="ib" data-a="qpCalMv" data-n="1">›</button></div>
+  <div class="qcal-lbl">${C.w==='s'?'はじめ':'おわり'}の日</div><table><tr>${WDM.map((x,i)=>`<th class="${i===6?'sun':i===5?'sat':''}">${x}</th>`).join('')}</tr>`;
+  for(let r=0;r<6;r++){h+='<tr>';for(let i=0;i<7;i++){const k=ds(addD(st,r*7+i));const out=k.slice(0,7)!==C.ym;
+    h+=`<td><button data-a="qpCalPick" data-d="${k}" class="${out?'out':''} ${k===cur?'on':''} ${k===T?'t':''} ${i===6||hol(k)?'sun':i===5?'sat':''}">${+k.slice(8)}</button></td>`}h+='</tr>'}
+  h+=`</table><div class="qov-f"><button class="btn sm" data-a="qpCalPick" data-d="${T}">今日</button><span style="flex:1"></span><button class="btn sm" data-a="qpOvX">やめる</button></div></div>`;qpOv(h)}
+
+/* 時計（文字盤） */
+const QCR={o:100,i:64,c:128};
+function qpClkOpen(w){const P=U.qPer,m=w==='s'?P.st:P.et;U.qpClk={w,h:Math.floor(m/60),m:m%60,mode:'h',kb:false};qpClkDraw()}
+function qpPos(i,r){const a=i/12*2*Math.PI;return[QCR.c+r*Math.sin(a),QCR.c-r*Math.cos(a)]}
+function qpDial(){const K2=U.qpClk;let s=`<svg class="qck-svg" viewBox="0 0 256 256" width="256" height="256"><circle cx="128" cy="128" r="124" class="qck-bg"/>`;
+  let sel,r;if(K2.mode==='h'){const h=K2.h,inner=h===0||h>12;r=inner?QCR.i:QCR.o;sel=h%12}else{r=QCR.o;sel=K2.m/5}
+  const [hx,hy]=qpPos(sel,r);s+=`<line x1="128" y1="128" x2="${hx}" y2="${hy}" class="qck-hand"/><circle cx="128" cy="128" r="4" class="qck-dot"/><circle cx="${hx}" cy="${hy}" r="18" class="qck-knob"/>`;
+  if(K2.mode==='h'){for(let i=0;i<12;i++){const vo=i===0?12:i,vi=i===0?0:i+12;const[x,y]=qpPos(i,QCR.o),[x2,y2]=qpPos(i,QCR.i);
+      s+=`<text x="${x}" y="${y}" class="qck-n ${K2.h===vo?'on':''}">${vo}</text><text x="${x2}" y="${y2}" class="qck-n in ${K2.h===vi?'on':''}">${p2(vi)}</text>`}}
+  else for(let i=0;i<12;i++){const v=i*5,[x,y]=qpPos(i,QCR.o);s+=`<text x="${x}" y="${y}" class="qck-n ${K2.m===v?'on':''}">${p2(v)}</text>`}
+  if(K2.mode==='m'&&K2.m%5){const[x,y]=qpPos(K2.m/5,QCR.o);s+=`<circle cx="${x}" cy="${y}" r="3" class="qck-dot"/>`}
+  return s+'</svg>'}
+function qpClkDraw(){const K2=U.qpClk;
+  const body=K2.kb?`<div class="qck-kb"><label>時<input type="number" class="t" id="qckH" min="0" max="23" value="${K2.h}"></label><span>:</span><label>分<input type="number" class="t" id="qckM" min="0" max="59" value="${p2(K2.m)}"></label></div>`
+    :`<div class="qck-dial" id="qckDial">${qpDial()}</div>`;
+  qpOv(`<div class="qclk"><div class="qck-lbl">${K2.w==='s'?'はじめ':'おわり'}の時刻</div>
+  <div class="qck-big"><b data-a="qckMode" data-m="h" class="${K2.mode==='h'&&!K2.kb?'on':''}">${p2(K2.h)}</b><span>:</span><b data-a="qckMode" data-m="m" class="${K2.mode==='m'&&!K2.kb?'on':''}">${p2(K2.m)}</b></div>
+  ${body}<div class="qov-f"><button class="ib" data-a="qckKb" title="${K2.kb?'文字盤で選ぶ':'数字で入れる'}">${K2.kb?'🕘':'⌨'}</button><span style="flex:1"></span><button class="btn sm" data-a="qpOvX">やめる</button><button class="btn sm pri" data-a="qckOk">OK</button></div></div>`);
+  if(K2.kb)setTimeout(()=>$('#qckH')?.focus(),0)}
+function qckRead(){const K2=U.qpClk;if(!K2||!K2.kb)return;const h=Math.trunc(+$('#qckH').value),m=Math.trunc(+$('#qckM').value);if(isFinite(h))K2.h=Math.max(0,Math.min(23,h));if(isFinite(m))K2.m=Math.max(0,Math.min(59,m))}
+function qckAt(e){const d=$('#qckDial svg');if(!d)return;const r=d.getBoundingClientRect(),sc=256/r.width;const x=(e.clientX-r.left)*sc-128,y=(e.clientY-r.top)*sc-128;
+  let a=Math.atan2(x,-y);if(a<0)a+=2*Math.PI;const K2=U.qpClk;
+  if(K2.mode==='h'){const i=Math.round(a/(2*Math.PI)*12)%12,inner=Math.hypot(x,y)<(QCR.o+QCR.i)/2;K2.h=inner?(i===0?0:i+12):(i===0?12:i)}
+  else K2.m=(Math.round(a/(2*Math.PI)*12)%12)*5;
+  const D=$('#qckDial');D.innerHTML=qpDial();$$('#pop .qck-big b').forEach(b=>b.textContent=p2(b.dataset.m==='h'?K2.h:K2.m))}
+let QCK=false;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#qckDial'))return;e.preventDefault();QCK=true;qckAt(e)});
+document.addEventListener('pointermove',e=>{if(QCK)qckAt(e)});
+document.addEventListener('pointerup',()=>{if(!QCK)return;QCK=false;const K2=U.qpClk;if(K2&&K2.mode==='h'){K2.mode='m';setTimeout(qpClkDraw,180)}});
+document.addEventListener('keydown',e=>{if(!$('#pop .qov'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();qpClose()}
+  else if(e.key==='Enter'&&U.qpClk){e.preventDefault();e.stopPropagation();ACT.qckOk()}},true);
+Object.assign(ACT,{
+  qpCal:el=>qpCalOpen(el.dataset.w),
+  qpClk:el=>qpClkOpen(el.dataset.w),
+  qpOvX:()=>qpClose(),
+  qpCalMv:el=>{const C=U.qpCal;const f=pd(C.ym+'-01');f.setMonth(f.getMonth()+ +el.dataset.n);C.ym=ds(f).slice(0,7);qpCalDraw()},
+  qpCalPick:el=>{const C=U.qpCal,P=U.qPer,prev={...P};if(C.w==='s')P.sd=el.dataset.d;else P.ed=el.dataset.d;qpFix(prev,C.w);qpClose();qpRefresh()},
+  qckMode:el=>{const K2=U.qpClk;qckRead();K2.kb=false;K2.mode=el.dataset.m;qpClkDraw()},
+  qckKb:()=>{const K2=U.qpClk;qckRead();K2.kb=!K2.kb;qpClkDraw()},
+  qckOk:()=>{const K2=U.qpClk;if(!K2)return;qckRead();const P=U.qPer,prev={...P},m=K2.h*60+K2.m;if(K2.w==='s')P.st=m;else P.et=m;qpFix(prev,K2.w);qpClose();qpRefresh()}});
 
 </script></body></html>
