@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.0.4</title>
+<title>訓練部ボード Ver.1.0.5</title>
 <style>
 :root{--line:#dadce0;--line2:#e8eaed;--txt:#1f2937;--sub:#6b7280;--pri:#1a73e8;--bg:#fff;--side:#f8fafc;--sat:#eef4ff;--sun:#fff1f1;--today:#1a73e8;--sel:#e8f0fe;--hh:44px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -148,11 +148,14 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .qpp-r select.i{height:30px}
 .qpp-c{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
 .qpp-c .pchip b{cursor:pointer;margin-left:4px;color:#5f6368}
+.has-ppl .q-people .qpp-c{display:none}
+.qfi.q-ppl{align-items:flex-start}
+.qpp-show{flex:1;min-width:0;align-self:stretch;overflow:auto;border:1px dashed var(--line);border-radius:5px;padding:3px 4px;box-sizing:border-box}
 
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.0.4</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.0.5</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -331,7 +334,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.0.4';
+const APP_VER='1.0.5';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -497,7 +500,7 @@ function barHtml(o,a,b,ws,lane,top0,cls=''){const ev=o.ev,c=colOf(ev),u=unseen(e
   const tt=o.timed||(!o.fz&&tmin(ev.time)!=null);const dot=o.timed;
   const st=`left:calc(${i0/7*100}% + 2px);width:calc(${n/7*100}% - 4px);top:${top0+lane*20}px;--c:${c};${dot?'':`background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}`}`;
   const k=['bar',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
-  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${tt?`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
+  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${tt?`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
 function tipTxt(o){const ev=o.ev;return `【${kindName(ev.kind)}】${ev.title||''}${ev.names?'（'+ev.names+'）':''}\n${periodTxt(ev,o)}　${o.fz?'':timeTxt(ev)}　${CONF[ev.conf]||''}${writerOf(ev)?'・記入者：'+writerOf(ev):''}${ev.note?'\n'+ev.note.slice(0,200):''}`}
 /* 週の中で段を決める。items=[{a,b,...}]（a,b＝その週の中の日） */
 function packLanes(items){const ends=[];for(const it of items){let l=0;while(ends[l]!=null&&ends[l]>=it.a)l++;it.lane=l;ends[l]=it.b}return items}
@@ -542,7 +545,7 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
   h+=`<div class="wad" style="height:${Math.max(26,lanes*20+6)}px;display:grid;grid-template-columns:${colTpl}"><div class="lbl" style="position:static">終日</div><div style="position:relative;grid-column:2/-1" class="wadin" data-days="${days.join(',')}">`;
   h+=`<div class="cols" style="inset:0;grid-template-columns:repeat(${n},1fr)">${days.map(k=>`<div data-d="${k}"></div>`).join('')}</div>`;
   h+=segs.map(s=>{const o=s.o,ev=o.ev,c=colOf(ev),i0=days.indexOf(s.a),k=dayN(s.a,s.b)+1,u=unseen(ev);
-    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${!o.fz&&tmin(ev.time)!=null?`<span class="tm${rdc(u,'time','etime')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
+    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${!o.fz&&tmin(ev.time)!=null?`<span class="tm${rdc(u,'time','etime')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
   h+=`</div></div></div>`;
   /* 時間の格子 */
   h+=`<div class="wg" style="grid-template-columns:${colTpl};height:${24*hh}px"><div class="gut">${Array.from({length:23},(_,i)=>`<div style="top:${(i+1)*hh}px">${i+1}:00</div>`).join('')}</div>`;
@@ -551,7 +554,7 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
     if(isDay)for(let z=1;z<zones;z++)h+=`<div class="dzone" style="left:${z*ZW}px"></div>`;
     h+=per[di].map(o=>{const ev=o.ev,c=colOf(ev),u=unseen(ev);const top=o.st/60*hh,ht=Math.max(18,(o.et-o.st)/60*hh-2);
       const pos=isDay?`left:${o.col*ZW+2}px;width:${ZW-6}px`:`left:calc(${o.col/o.n*100}% + 1px);width:calc(${100/o.n}% - 3px)`;
-      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
+      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'（題名なし）')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
     if(k===T){const now=new Date();h+=`<div class="nowl" style="top:${(now.getHours()*60+now.getMinutes())/60*hh}px"></div>`}
     h+=`</div>`});
   h+=`</div></div></div>`;
@@ -771,7 +774,7 @@ async function rSettings(){const m=$('#setm');if(!m)return;const tb=U.stab,S=SET
   const T=[['base','共同編集・名前'],['kinds','種類'],['form','登録ウィンドウ'],['people','人'],['sb','ScheduleBoard'],['data','データ・ゴミ箱']];
   let b='';
   if(tb==='base'){const ai=K.mode==='folder'?await K.adminInfo().catch(()=>null):null;const dir=await META.get('dir');
-    b+=`<div class="fr"><label>自分の名前</label><input class="t" id="sName" value="${esc(K.name)}" placeholder="例：山本"><button class="btn" data-a="sName">決める</button><span class="hint">イベントの「書いた人」になります。直す・消すのは書いた本人とまとめ役だけです。</span></div>`;
+    b+=nameField();
     b+=`<h4>共同編集フォルダ</h4><div class="info">まとめ役が決めた共有フォルダ（目印「${KBE.MARK}」が入っているフォルダ）だけを選べます。上の階層のフォルダを選んでも、下の階層から目印のあるフォルダを自動で探します（Chrome・Edge）。訓練部さんも同じフォルダを選ぶと、イベントが行き来します。</div>`;
     b+=`<div class="fr"><label>いま</label><b>${K.mode==='folder'?'共有フォルダ「'+esc(K.store.name)+'」':K.mode==='cache'?'共有フォルダにつながっていません（最後に読んだ内容を表示中）':'このPCだけ（ブラウザの中）'}</b></div>`;
     b+=`<div class="fr"><label></label><button class="btn pri" data-a="pickDir">共有フォルダを選ぶ</button>${dir&&K.mode!=='folder'?`<button class="btn" data-a="reconnect">「${esc(dir.name)}」につなぐ</button>`:''}${K.mode!=='local'?`<button class="btn" data-a="useLocal">このPCだけで使う</button>`:''}</div>`;
@@ -823,7 +826,18 @@ async function connectDir(h,ask,setup){try{let p=await h.queryPermission({mode:'
 let cacheT;function saveCache(){if(K.mode!=='folder')return;clearTimeout(cacheT);cacheT=setTimeout(()=>META.set('cache',{at:Date.now(),folder:K.store.name,events:[...K.events.values()],notes:[...K.notes.values()],memos:[...K.memos.values()],settings:K.settings}),3000)}
 async function useCache(dirName){const c=await META.get('cache');K.stop();K.events=new Map((c?.events||[]).map(o=>[o.id,o]));K.notes=new Map((c?.notes||[]).map(o=>[o.id,o]));K.memos=new Map((c?.memos||[]).map(o=>[o.id,o]));K.settings=c?.settings||null;K.mode='cache';K.readonly=true;
   const b=$('#banner');b.innerHTML=`<span>共有フォルダ「${esc(dirName)}」につながっていません。${c?`最後に読んだ内容（${new Date(c.at).toLocaleString('ja-JP')}）を表示しています。見るだけです。`:''}</span><button class="btn pri sm" data-a="reconnect">つなぐ</button><button class="btn sm" data-a="useLocal">このPCだけで使う</button>`;b.style.display='flex'}
-function askName(){const n=prompt('あなたの名前を入れてください（イベントの「書いた人」になります）',K.name||'');if(n&&n.trim()){K.name=n.trim();LS.set('name',K.name);K.setEditing(K.editing);renderChip()}}
+/* 自分の名前：人の一覧から選ぶ。一覧にないときは書いて決めると人の一覧にも足す */
+function nameField(){const P=PEOPLE().filter(p=>p.active!==false),nz=x=>String(x||'').replace(/\s/g,'');const me=P.find(p=>nz(p.name)===nz(K.name));
+  const G={};P.forEach(p=>(G[p.unit||'（所属なし）']??=[]).push(p));const gs=Object.keys(G);const opt=p=>`<option value="${esc(p.id)}" ${me&&me.id===p.id?'selected':''}>${esc(p.name)}</option>`;
+  return `<div class="fr"><label>自分の名前</label>${P.length?`<select class="t" id="sNameSel" style="width:180px"><option value="">（一覧から選ぶ）</option>${gs.length>1?gs.map(g=>`<optgroup label="${esc(g)}">${G[g].map(opt).join('')}</optgroup>`).join(''):P.map(opt).join('')}</select><span class="hint">または</span>`:''}
+  <input class="t" id="sName" value="${me?'':esc(K.name||'')}" placeholder="一覧にない人は名前を書く" style="width:170px" autocomplete="off"><button class="btn pri" data-a="sName">決める</button></div>
+  <div class="hint" style="margin:-4px 0 8px 86px">イベントの「書いた人」になります。直す・消すのは書いた本人とまとめ役だけです。一覧にない名前を書いて決めると、人の一覧にも足します。${K.name?`いまは「${esc(K.name)}」です。`:''}</div>`}
+async function setMyName(){const sel=$('#sNameSel'),inp=$('#sName');const typed=(inp&&inp.value||'').trim().replace(/\s+/g,' ');let v='';
+  if(typed){v=typed;const nz=x=>x.replace(/\s/g,'');const same=PEOPLE().find(p=>nz(p.name)===nz(v));if(same)v=same.name;else{if(!wok())return;const S=K.settings||{};const people=[{id:'p'+K.rid(),name:v,kana:'',rank:'',unit:'',role:[],active:true,src:'manual',by:v},...(S.people||[])];K.settings={...S,people};await K.putSettings({...K.settings});toast(`「${v}」を人の一覧に足しました`)}}
+  else if(sel&&sel.value){const p=personOf(sel.value);v=p?p.name:''}
+  if(!v){toast('一覧から選ぶか、名前を書いてください');(sel||inp)?.focus();return}
+  K.name=v;LS.set('name',v);K.setEditing(K.editing);toast(`名前を「${v}」にしました`);renderChip();if($('#setm'))rSettings()}
+function askName(){openSettings('base');toast('はじめに「自分の名前」を決めてください',5000);setTimeout(()=>($('#sNameSel')||$('#sName'))?.focus(),200)}
 
 /* ---- ScheduleBoard の共有ボードへメモを書く（案ア） ---- */
 let sbT,sbBusy=false;function sbSoon(){clearTimeout(sbT);sbT=setTimeout(sbSync,4000)}
@@ -892,7 +906,7 @@ const ACT={
   bellEv:el=>{hidePop();ACT.pickEv(el)},
   noteDel:async el=>{if(!wok())return;hidePop();await K.delNote(el.dataset.id);render()},
   settings:()=>openSettings(),setClose:()=>closeSettings(),stab:el=>{U.stab=el.dataset.v;rSettings()},
-  sName:()=>{const v=$('#sName').value.trim();if(!v){toast('名前を入れてください');return}K.name=v;LS.set('name',v);K.setEditing(K.editing);toast('名前を決めました');renderChip()},
+  sName:()=>setMyName(),
   pickDir:()=>pickDir(),placeMark:()=>placeMarkHere(),
   reconnect:async()=>{const h=await META.get('dir');if(h)await connectDir(h,true)},
   useLocal:async()=>{if(!await switchOk('このPCだけで使う'))return;if(!confirm('共有フォルダから離れて、このPCだけのボードに切り替えますか。\n（共有フォルダの中身は消えません）'))return;await META.del('dir');$('#banner').style.display='none';K.readonly=false;await K.useLocal();render();if($('#setm'))rSettings()},
@@ -965,6 +979,8 @@ const K=KBE.create({app:'board',idb:'kunrenbuBoard',name:LS.get('name',''),
   else await K.useLocal();
   render();
   if(K.mode==='folder'&&!K.name)setTimeout(askName,300)})();
+document.addEventListener('change',e=>{if(e.target.id==='sNameSel'&&$('#sName'))$('#sName').value=''});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='sName'){e.preventDefault();setMyName()}});
 
 /* ===== 訓練部ボード 本体（6）人の登録（MRK）・勤務割からの取り込み =====
    人：設定.json の people=[{id（MRKの番号）,name,kana,rank,unit,role[],active,src:'mrk'|'manual'}]
@@ -1195,6 +1211,7 @@ const QF_PARTS={
   conf:{name:'確度（プルダウン）',w:150,h:30,cap:'確度'},
   writer:{name:'記入者（一覧から・手入力）',w:220,h:30,cap:'記入者'},
   people:{name:'人（一覧から選んで追加）',w:340,h:64,cap:'人'},
+  ppl:{name:'追加した人（表示）',w:340,h:40,cap:'入れた人'},
   time:{name:'時刻（はじめ〜おわり）',w:260,h:30,cap:'時刻'},
   note:{name:'メモ（複数行）',w:340,h:60,cap:'メモ'},
   num:{name:'整数のボックス',w:140,h:30,cap:'数'},
@@ -1229,6 +1246,7 @@ function qfCtl(it,live,q){const S=SET(),dis=live?'':' disabled tabindex="-1"',a=
     case'kind':return `${cap}<select${a}${dis}>${S.kinds.map(k=>`<option value="${k.id}" ${k.id===kd?'selected':''}>${esc(k.name)}</option>`).join('')}</select>`;
     case'conf':return `${cap}<select${a}${dis}>${Object.entries(CONF).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>`;
     case'writer':return `${cap}<input class="i"${a} ${live?'list="dlQW"':''} placeholder="${esc(K.name||'自分')}（操作した人）" autocomplete="off"${dis}>${live?`<datalist id="dlQW">${P.map(p=>`<option value="${esc(p.name)}"></option>`).join('')}</datalist>`:''}`;
+    case'ppl':return `${cap}<div class="qpp-c qpp-show">${live?qpChips():'<span class="pchip">佐々木 健一<b>×</b></span><span class="pchip">大原 誠<b>×</b></span>'}</div>`;
     case'people':{const G={};P.forEach(p=>(G[p.unit||'（所属なし）']??=[]).push(p));const gs=Object.keys(G);
       const opt=p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`;
       const opts=gs.length>1?gs.map(g=>`<optgroup label="${esc(g)}">${G[g].map(opt).join('')}</optgroup>`).join(''):P.map(opt).join('');
@@ -1248,7 +1266,7 @@ const qfBox=it=>`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
 function popQuick(q,x,y,keep){if(!wok())return;U.quick=q;if(!keep)U.quickPP=[];const S=SET();const kd=keep&&keep.kd||(kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id);
   const when=(q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`)+(q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日');
   const F=QF(kd),Q={...q,kd,when};U.quickF=F;U.quickKd=kd;
-  showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><div class="qf" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t}" style="${qfBox(it)}">${qfCtl(it,true,Q)}</div>`).join('')}</div>
+  showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><div class="qf ${F.items.some(i=>i.t==='ppl')?'has-ppl':''}" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t}" style="${qfBox(it)}">${qfCtl(it,true,Q)}</div>`).join('')}</div>
   ${F.items.some(it=>it.t==='save')?'':'<div class="hint" style="margin-top:4px">Enter で保存</div>'}</div>`,x,y);
   if(keep)qfRestore(keep.vals);if(keep&&keep.focusPP){const s=$('#pop .q-people select');if(s)s.focus()}
   const t=$('#pop .q-title input')||$('#pop .qf input:not([type=checkbox]),#pop .qf textarea');if(t&&!keep)t.focus()}
@@ -1258,7 +1276,7 @@ function qfVals(){const v={};$$('#pop [data-q]').forEach(el=>{const it=U.quickF.
 function qfRestore(v){$$('#pop [data-q]').forEach(el=>{const it=U.quickF.items.find(i=>i.id===el.dataset.q);if(!it||it.t==='kind'||it.t==='people')return;const k=qfVK(it,el);if(k in v){if(el.type==='checkbox'){if(it.t!=='show')el.checked=v[k]}else el.value=v[k]}})}
 /* 人：一覧から選んで「追加」。選んだ人は U.quickPP（人の id の並び） */
 function qpChips(){return (U.quickPP||[]).map(id=>{const p=personOf(id);return `<span class="pchip">${esc(p?pDisp(p)||p.name:'（不明）')}<b data-a="qpRm" data-id="${esc(id)}">×</b></span>`}).join('')||'<span class="hint">まだだれも入っていません</span>'}
-function qpAdd(){const s=$('#pop .q-people select');if(!s||!s.value)return;U.quickPP=U.quickPP||[];if(!U.quickPP.includes(s.value))U.quickPP.push(s.value);s.value='';const c=$('#pop .qpp-c');if(c)c.innerHTML=qpChips();s.focus()}
+function qpAdd(){const s=$('#pop .q-people select');if(!s||!s.value)return;U.quickPP=U.quickPP||[];if(!U.quickPP.includes(s.value))U.quickPP.push(s.value);s.value='';$$('#pop .qpp-c').forEach(c=>c.innerHTML=qpChips());s.focus()}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.closest&&e.target.closest('#pop .q-people')&&e.target.tagName==='SELECT'&&e.target.value){e.preventDefault();e.stopPropagation();qpAdd()}},true);
 document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#pop .qf'))return;const it=U.quickF&&U.quickF.items.find(i=>i.id===el.dataset.q);if(!it||it.t!=='kind')return;
   const kd=el.value;U.kind=kd;LS.set('kind',kd);const r=$('#pop').getBoundingClientRect();popQuick(U.quick,r.left,r.top,{kd,vals:qfVals()})});
@@ -1284,12 +1302,12 @@ function fieldsEdit(D,can){const f=D.fields||{};const ks=Object.keys(f);if(!ks.l
 /* ---- 設定画面：部品を動かして配置を決める ---- */
 function qfTarget(){const A=qfAll();return qfNorm(U.qfKind?(qfOk(A.kinds[U.qfKind])?A.kinds[U.qfKind]:null):(qfOk(A.def)?A.def:QF_DEF()))}
 function qfDesign(){const A=qfAll(),S=SET();if(U.qfKind&&!kindOf(U.qfKind))U.qfKind='';const F=qfTarget(),base=U.qfKind&&!F;const V=F||QF(U.qfKind);const sel=F&&F.items.find(i=>i.id===U.qfSel);
-  let h=`<div class="info">カレンダーの空いているところを押したときに出る「登録ウィンドウ」の形を決めます。部品はドラッグで動かし、右下の角で大きさを変えます（10px ごとにそろいます）。選んだ部品は ← → ↑ ↓ で動かせ（Shift を押しながらだと大きさ）、Delete でしまえます。部品はそれぞれ1つずつ置けます（「文字」だけはいくつでも）。人の部品は、一覧から選んで「追加」を押すと何人でも入れられます。</div>
+  let h=`<div class="info">カレンダーの空いているところを押したときに出る「登録ウィンドウ」の形を決めます。部品はドラッグで動かし、右下の角で大きさを変えます（10px ごとにそろいます）。選んだ部品は ← → ↑ ↓ で動かせ（Shift を押しながらだと大きさ）、Delete でしまえます。部品はそれぞれ1つずつ置けます（「文字」だけはいくつでも）。人の部品は、一覧から選んで「追加」を押すと何人でも入れられます。「追加した人（表示）」を置くと、入れた人はそこに並びます（置かないときは人の部品の下に並びます）。</div>
   <div class="qfd-kind"><label>形を決める種類 <select data-s="qfKind"><option value="">共通（種類ごとの形がないときに使う）</option>${S.kinds.map(k=>`<option value="${k.id}" ${k.id===U.qfKind?'selected':''}>${esc(k.name)}${qfOk(A.kinds[k.id])?'（専用の形）':'（共通と同じ）'}</option>`).join('')}</select></label>
   ${U.qfKind?(base?`<button class="btn sm pri" data-a="qfMk">この種類だけの形を作る（共通から写す）</button><span class="hint">いまは共通の形を使っています。</span>`:`<button class="btn sm dng" data-a="qfUnMk">この種類の形をやめて共通にする</button>`):''}</div>
   <div class="qfd-wrap"><div><div class="qfd-bar"${base?' style="opacity:.5;pointer-events:none"':''}><label>窓の幅 <input type="number" class="t" style="width:64px" data-s="qfW" value="${V.w}" step="10" min="200" max="800"></label><label>高さ <input type="number" class="t" style="width:64px" data-s="qfH" value="${V.h}" step="10" min="60" max="800"></label>
     <button class="btn sm" data-a="qfFit">高さを部品に合わせる</button><button class="btn sm" data-a="qfTry">見本を開く</button><button class="btn sm dng" data-a="qfReset">初めの形に戻す</button></div>
-  <div class="qfd ${base?'ro':''}" id="qfd" style="width:${V.w}px;height:${V.h}px">${V.items.map(it=>`<div class="qfi q-${it.t} ${it.id===U.qfSel?'on':''}" data-qf="${it.id}" style="${qfBox(it)}" title="${esc(QF_PARTS[it.t].name)}${qfBind(V,it)==='field'?'（「'+esc(qfKey(it))+'」として保存）':''}">${qfCtl(it,false)}<i class="qrs" data-qrs="1"></i></div>`).join('')}</div></div>
+  <div class="qfd ${base?'ro':''} ${V.items.some(i=>i.t==='ppl')?'has-ppl':''}" id="qfd" style="width:${V.w}px;height:${V.h}px">${V.items.map(it=>`<div class="qfi q-${it.t} ${it.id===U.qfSel?'on':''}" data-qf="${it.id}" style="${qfBox(it)}" title="${esc(QF_PARTS[it.t].name)}${qfBind(V,it)==='field'?'（「'+esc(qfKey(it))+'」として保存）':''}">${qfCtl(it,false)}<i class="qrs" data-qrs="1"></i></div>`).join('')}</div></div>
   <div class="qfd-side"${base?' style="opacity:.5;pointer-events:none"':''}><h4>部品（「置く」で空いているところに置きます）</h4><div class="qfd-pal">${Object.entries(QF_PARTS).map(([t,p])=>{const n=V.items.filter(i=>i.t===t).length;return `<div class="${n?'used':''}"><span>${esc(p.name)}${p.multi&&n?` <small>×${n}</small>`:''}</span>${n&&!p.multi?`<button class="btn sm" data-a="qfRm" data-t="${t}">しまう</button>`:`<button class="btn sm" data-a="qfAdd" data-t="${t}">＋置く</button>`}</div>`}).join('')}</div>`;
   if(sel){const P=QF_PARTS[sel.t],fb=qfBind(V,sel)==='field';h+=`<h4>選んでいる部品：${esc(P.name)}</h4>
     ${'cap' in P?`<div class="fr"><label>見出し</label><input class="t" data-s="qfCap" value="${esc(sel.cap||'')}" placeholder="（なし）"></div>`:''}
@@ -1312,7 +1330,7 @@ Object.assign(ACT,{
   qfRm:el=>qfSave(F=>{const t=el.dataset.t;F.items=F.items.filter(i=>i.t!==t);if(!F.items.some(i=>i.id===U.qfSel))U.qfSel=''}),
   qfDup:()=>qfSave(F=>{const s=F.items.find(i=>i.id===U.qfSel);if(!s||!QF_PARTS[s.t].multi)return;const p=qfFree(F,s.w,s.h);const id=qfNewId(s.t);F.items.push({...s,id,...p});U.qfSel=id}),
   qpAdd:()=>qpAdd(),
-  qpRm:el=>{U.quickPP=(U.quickPP||[]).filter(x=>x!==el.dataset.id);const c=$('#pop .qpp-c');if(c)c.innerHTML=qpChips()},
+  qpRm:el=>{U.quickPP=(U.quickPP||[]).filter(x=>x!==el.dataset.id);$$('#pop .qpp-c').forEach(c=>c.innerHTML=qpChips())},
   qfRmSel:()=>qfSave(F=>{F.items=F.items.filter(i=>i.id!==U.qfSel);U.qfSel=''}),
   qfFit:()=>qfSave(F=>{F.h=Math.max(60,...F.items.map(i=>i.y+i.h))}),
   qfReset:()=>{if(confirm('この形を初めの形に戻しますか。'))qfSave(F=>{Object.assign(F,QF_DEF())})},
