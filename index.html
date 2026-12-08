@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.0.7</title>
+<title>訓練部ボード Ver.1.0.8</title>
 <style>
 :root{--line:#dadce0;--line2:#e8eaed;--txt:#1f2937;--sub:#6b7280;--pri:#1a73e8;--bg:#fff;--side:#f8fafc;--sat:#eef4ff;--sun:#fff1f1;--today:#1a73e8;--sel:#e8f0fe;--hh:44px}
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--txt);background:var(--bg);font-size:13px;display:flex;flex-direction:column;overflow:hidden}
@@ -168,11 +168,14 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .qck-bg{fill:#eef1f4}.qck-hand{stroke:#1a73e8;stroke-width:2}.qck-dot{fill:#1a73e8}.qck-knob{fill:#1a73e8}
 .qck-n{font-size:15px;text-anchor:middle;dominant-baseline:central;fill:#202124;pointer-events:none}.qck-n.in{font-size:12px;fill:#5f6368}.qck-n.on{fill:#fff}
 .qck-kb{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:20px 0}.qck-kb label{display:flex;flex-direction:column;font-size:12px;color:#5f6368}.qck-kb input{width:70px;font-size:28px;text-align:center}
+.bar.hte{padding-right:46px}.bar .te{position:absolute;right:4px;top:0;font-size:10.5px;color:#5f6368}
+.qfi.rd input,.qfi.rd select,.qfi.rd textarea,.qfi.rd .qper button,.qfi.rd .qwhen,.qfi.rd .pchip{color:#d93025!important;border-color:#d93025!important}
+.qf.ro input,.qf.ro select,.qf.ro textarea{background:#f8f9fa}
 
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.0.7</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.0.8</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -351,7 +354,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.0.7';
+const APP_VER='1.0.8';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -515,10 +518,11 @@ function renderChip(){renderBell();const c=$("#chip");if(!c)return;
 
 /* ---- 月 ---- */
 function barHtml(o,a,b,ws,lane,top0,cls=''){const ev=o.ev,c=colOf(ev),u=unseen(ev);const i0=dayN(ws,a),n=dayN(a,b)+1;
-  const tt=o.timed||(!o.fz&&tmin(ev.time)!=null);const dot=o.timed;
+  const tt=o.sd>=a&&(o.timed||(!o.fz&&tmin(ev.time)!=null));const dot=o.timed;
   const st=`left:calc(${i0/7*100}% + 2px);width:calc(${n/7*100}% - 4px);top:${top0+lane*20}px;--c:${c};${dot?'':`background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}`}`;
-  const k=['bar',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
-  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${tt?`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}</div>`}
+  const te=!dot&&!o.fz&&o.ed<=b&&tmin(ev.etime)!=null&&tmin(ev.time)!=null&&barEnd(ev);
+  const k=['bar',te?'hte':'',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
+  return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${barInner(o,u,tt,te)}</div>`}
 function tipTxt(o){const ev=o.ev;return `【${kindName(ev.kind)}】${ev.title||''}${ev.names?'（'+ev.names+'）':''}\n${periodTxt(ev,o)}　${o.fz?'':timeTxt(ev)}　${CONF[ev.conf]||''}${writerOf(ev)?'・記入者：'+writerOf(ev):''}${ev.note?'\n'+ev.note.slice(0,200):''}`}
 /* 週の中で段を決める。items=[{a,b,...}]（a,b＝その週の中の日） */
 function packLanes(items){const ends=[];for(const it of items){let l=0;while(ends[l]!=null&&ends[l]>=it.a)l++;it.lane=l;ends[l]=it.b}return items}
@@ -563,7 +567,8 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
   h+=`<div class="wad" style="height:${Math.max(26,lanes*20+6)}px;display:grid;grid-template-columns:${colTpl}"><div class="lbl" style="position:static">終日</div><div style="position:relative;grid-column:2/-1" class="wadin" data-days="${days.join(',')}">`;
   h+=`<div class="cols" style="inset:0;grid-template-columns:repeat(${n},1fr)">${days.map(k=>`<div data-d="${k}"></div>`).join('')}</div>`;
   h+=segs.map(s=>{const o=s.o,ev=o.ev,c=colOf(ev),i0=days.indexOf(s.a),k=dayN(s.a,s.b)+1,u=unseen(ev);
-    return `<div class="bar ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${!o.fz&&tmin(ev.time)!=null?`<span class="tm${rdc(u,'time','etime')}">${mtxt(tmin(ev.time))}</span>`:''}<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}${ev.rr&&ev.rr.freq?' 🔁':''}</div>`}).join('');
+    const te=!o.fz&&o.ed<=s.b&&tmin(ev.etime)!=null&&tmin(ev.time)!=null&&barEnd(ev);
+    return `<div class="bar ${te?'hte':''} ${ev.conf||''} ${o.fz?'fz':''} ${o.sd<s.a?'cl':''} ${o.ed>s.b?'cr':''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="left:calc(${i0/n*100}% + 2px);width:calc(${k/n*100}% - 4px);top:${3+s.lane*20}px;--c:${c};background:${c}${ev.conf==='ok'?'2e':'14'};border-color:${c}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${barInner(o,u,!o.fz&&o.sd>=s.a&&tmin(ev.time)!=null,te)}</div>`}).join('');
   h+=`</div></div></div>`;
   /* 時間の格子 */
   h+=`<div class="wg" style="grid-template-columns:${colTpl};height:${24*hh}px"><div class="gut">${Array.from({length:23},(_,i)=>`<div style="top:${(i+1)*hh}px">${i+1}:00</div>`).join('')}</div>`;
@@ -572,7 +577,7 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
     if(isDay)for(let z=1;z<zones;z++)h+=`<div class="dzone" style="left:${z*ZW}px"></div>`;
     h+=per[di].map(o=>{const ev=o.ev,c=colOf(ev),u=unseen(ev);const top=o.st/60*hh,ht=Math.max(18,(o.et-o.st)/60*hh-2);
       const pos=isDay?`left:${o.col*ZW+2}px;width:${ZW-6}px`:`left:calc(${o.col/o.n*100}% + 1px);width:calc(${100/o.n}% - 3px)`;
-      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div><span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span><span class="${rdc(u,'title')}">${esc(ev.title||'')}</span>${ev.names?`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`:''}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
+      return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${ev.conf==='ok'?'26':'12'}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div>${barInner(o,u,false,false)}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
     if(k===T){const now=new Date();h+=`<div class="nowl" style="top:${(now.getHours()*60+now.getMinutes())/60*hh}px"></div>`}
     h+=`</div>`});
   h+=`</div></div></div>`;
@@ -602,7 +607,7 @@ const wok=()=>{if(K.mode==='cache'){toast('共有フォルダにつながって�
 function showPop(html,x,y){U.popAt=Date.now();const p=$('#pop');p.innerHTML=html;p.style.display='block';const w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+'px';const f=$('input.t,textarea',p);if(f)f.focus();fillImgs(p)}
 function hidePop(){const p=$('#pop');if(p)p.style.display='none';if(U.selKey){U.selKey='';$$('.sel[data-key]').forEach(e=>e.classList.remove('sel'))}U.quick=null}
-function popEvent(o,x,y){const ev=o.ev,c=colOf(ev),can=canEdit(ev),u=unseen(ev),rc=(...f)=>rdc(u,...f);U.selKey=o.key;$$('[data-key]').forEach(e=>e.classList.toggle('sel',e.dataset.key===o.key));
+function popEventCard(o,x,y){const ev=o.ev,c=colOf(ev),can=canEdit(ev),u=unseen(ev),rc=(...f)=>rdc(u,...f);U.selKey=o.key;$$('[data-key]').forEach(e=>e.classList.toggle('sel',e.dataset.key===o.key));
   const ed=K.editingBy(ev.id);
   showPop(`<div class="ph">${can?`<button class="ib" data-a="detail" data-key="${o.key}" title="詳細・直す">✏️</button><button class="ib" data-a="delEv" data-key="${o.key}" title="消す">🗑</button>`:`<button class="ib" data-a="detail" data-key="${o.key}" title="詳細">📄</button>`}<button class="ib" data-a="dup" data-key="${o.key}" title="複製">⧉</button><button class="ib" data-a="hidePop" title="閉じる">✕</button></div>
   <div class="pb">${u?`<div class="unw">${u.nw?'🆕 新しく入ったイベントです':'✏️ 前に見たときから変わりました（赤字のところ）'}${ev.upBy||ev.by?`（${esc(ev.upBy||ev.by)}）`:''}</div>`:''}<h3><i style="background:${c}"></i><span class="${rc('title')}">${esc(ev.title||'（題名なし）')}</span></h3>
@@ -810,7 +815,7 @@ async function rSettings(){const m=$('#setm');if(!m)return;const tb=U.stab,S=SET
       <td><span class="cols">${KCOL.map(c=>`<b class="${c===kindCol(k)?'on':''}" style="background:${c}" data-a="kCol" data-i="${i}" data-c="${c}"></b>`).join('')}<input type="color" data-s="kColX" data-i="${i}" value="${kindCol(k)}"></span></td>
       <td><select data-s="kPlace" data-i="${i}"><option value="ev" ${k.place!=='trip'?'selected':''}>イベント欄</option><option value="trip" ${k.place==='trip'?'selected':''}>出張者欄</option></select></td>
       ${SHOWV.map(([v])=>`<td class="c"><input type="checkbox" data-s="kShow" data-i="${i}" data-v="${v}" ${k.show&&k.show[v]?'checked':''}></td>`).join('')}<td class="c">${used[k.id]||0}</td><td><button class="btn sm dng" data-a="kDel" data-i="${i}">消す</button></td></tr>`});
-    b+=`</table><div class="fr"><input class="t" id="kNew" placeholder="新しい種類の名前"><button class="btn" data-a="kAdd">＋追加</button></div>`}
+    b+=`</table><div class="fr"><input class="t" id="kNew" placeholder="新しい種類の名前"><button class="btn" data-a="kAdd">＋追加</button></div>`;b+=barSetHtml(S)}
   else if(tb==='form'){b+=qfDesign()}
   else if(tb==='people'){const P=PEOPLE();const act=P.filter(p=>p.active!==false).length;
     b+=`<div class="info">イベントの「人」は、この一覧から選びます。MRK の保存データ（MRK_データ.json）を読み込むと、名前・ふりがな・階級・所属・役割が入ります。2回目からは同じ人（MRK の番号）を上書きし、MRK にいなくなった人は「在籍していない」にします（消しません）。</div>
@@ -897,8 +902,9 @@ const ACT={
   yday:el=>go('month',el.dataset.d),
   quick:(el,e)=>popQuick({sd:el.dataset.d,ed:el.dataset.d},e.clientX,e.clientY),
   more:(el,e)=>popDay(el.dataset.d,e.clientX,e.clientY),
-  quickSave:async()=>{const D=quickDraft();hidePop();if(await put(D)===true){toast('作りました');render()}},
-  quickMore:()=>{const D=quickDraft();hidePop();openDetail(null,D)},
+  quickSave:async()=>{const E=U.quickEdit;if(E){const ev=K.events.get(E.ev.id);if(!ev){hidePop();return}if(!canEdit(ev)){toast(denyTxt(ev));return}if(!wok())return;const X=qfMerge(E,quickDraft());hidePop();const r=await saveDraft(E.o,X);if(r===true){toast('保存しました');render()}return}
+    const D=quickDraft();hidePop();if(await put(D)===true){toast('作りました');render()}},
+  quickMore:()=>{const E=U.quickEdit;if(E){const X=qfMerge(E,quickDraft());const o=E.o;hidePop();openDetail(o,X);return}const D=quickDraft();hidePop();openDetail(null,D)},
   create:()=>{if(!wok())return;const k=SET().kinds.find(x=>x.show&&x.show.board)||SET().kinds[0];const D={id:K.rid('e'),kind:kindOf(U.kind)?U.kind:k.id,writer:'',writerId:'',title:'',names:'',s:dE(U.sel),e:dE(U.sel),time:'',etime:'',conf:'ok',note:'',links:[],images:[]};openDetail(null,D)},
   hidePop:()=>hidePop(),
   detail:el=>{const o=findOcc(el.dataset.key);if(o)openDetail(o)},
@@ -1300,11 +1306,18 @@ function qfCtl(it,live,q){const S=SET(),dis=live?'':' disabled tabindex="-1"',a=
 const qfBox=it=>`left:${it.x}px;top:${it.y}px;width:${it.w}px;height:${it.h}px`;
 
 /* ---- 本物の窓 ---- */
-function popQuick(q,x,y,keep){if(!wok())return;U.quick=q;if(!keep){U.quickPP=[];qpInit(q)}const S=SET();const kd=keep&&keep.kd||(kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id);
-  const when=(q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`)+(q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日');
+function popQuick(q,x,y,keep,edit){if(!edit&&!(keep&&U.quickEdit)&&!wok())return;U.quick=q;U.quickEdit=edit||(keep?U.quickEdit:null);const E=U.quickEdit,ev=E&&E.ev;
+  if(!keep){U.quickPP=ev?[...(ev.people||[])]:[];qpInit(q)}const S=SET();const kd=keep&&keep.kd||(ev&&kindOf(ev.kind)?ev.kind:kindOf(U.kind)?U.kind:(S.kinds.find(k=>k.show&&k.show.board)||S.kinds[0]).id);
+  const when=q.fz?q.fz:(q.sd===q.ed?mdw(q.sd):`${mdw(q.sd)} 〜 ${mdw(q.ed)}`)+(q.st!=null?`　${mtxt(q.st)}〜${mtxt(q.et)}`:'　終日');
   const F=QF(kd),Q={...q,kd,when};U.quickF=F;U.quickKd=kd;
-  showPop(`<div class="ph"><button class="ib" data-a="hidePop">✕</button></div><div class="pb"><div class="qf ${F.items.some(i=>i.t==='ppl')?'has-ppl':''}" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t}" style="${qfBox(it)}">${qfCtl(it,true,Q)}</div>`).join('')}</div>
-  ${F.items.some(it=>it.t==='save')?'':'<div class="hint" style="margin-top:4px">Enter で保存</div>'}</div>`,x,y);
+  const can=!ev||canEdit(ev),u=ev?unseen(ev):null,rc=(...f)=>rdc(u,...f);
+  const head=ev?`${can?`<button class="ib" data-a="detail" data-key="${E.key}" title="詳細・直す">✏️</button><button class="ib" data-a="delEv" data-key="${E.key}" title="消す">🗑</button>`:`<button class="ib" data-a="detail" data-key="${E.key}" title="詳細">📄</button>`}<button class="ib" data-a="dup" data-key="${E.key}" title="複製">⧉</button>`:'';
+  const ban=u?`<div class="unw">${u.nw?'🆕 新しく入ったイベントです':'✏️ 前に見たときから変わりました（赤字のところ）'}${ev.upBy||ev.by?`（${esc(ev.upBy||ev.by)}）`:''}</div>`:'';
+  showPop(`<div class="ph">${head}<button class="ib" data-a="hidePop" title="閉じる">✕</button></div><div class="pb">${ban}<div class="qf ${F.items.some(i=>i.t==='ppl')?'has-ppl':''} ${can?'':'ro'}" style="width:${F.w}px;height:${F.h}px">${F.items.map(it=>`<div class="qfi q-${it.t}${u?qfRd(it,rc):''}" style="${qfBox(it)}">${qfCtl(it,true,Q)}</div>`).join('')}</div>
+  ${ev?evExtra(ev,E,F,rc,can):F.items.some(it=>it.t==='save')?'':'<div class="hint" style="margin-top:4px">Enter で保存</div>'}</div>`,x,y);
+  if(ev&&!keep)qfFill(ev);if(ev&&!can)$$('#pop .qf input,#pop .qf select,#pop .qf textarea,#pop .qf button').forEach(b=>{if(b.dataset.a==='hidePop'||b.dataset.a==='quickMore')return;b.disabled=true});
+  if(ev&&!keep){U.selKey=E.key;$$('[data-key]').forEach(e=>e.classList.toggle('sel',e.dataset.key===E.key));if(u){seenMark(ev.id);U._wkKeep=true;render()}}
+  if(ev&&!keep)return;
   if(keep)qfRestore(keep.vals);if(keep&&keep.focusPP){const s=$('#pop .q-people select');if(s)s.focus()}
   const t=$('#pop .q-title input')||$('#pop .qf input:not([type=checkbox]),#pop .qf textarea');if(t&&!keep)t.focus()}
 /* 入れた値を部品の種類と見出しで覚え、種類を変えて窓を作り直しても残す */
@@ -1324,7 +1337,7 @@ function quickDraft(){const q=U.quick,F=U.quickF||QF(U.quickKd),get=(t,p,qs)=>{f
   const w=(val('writer')||'').trim();if(w){D.writer=w;const p=PEOPLE().find(x=>x.name===w);D.writerId=p?p.id:''}
   if(get('people')){const s=get('people');if(s.value&&!(U.quickPP||[]).includes(s.value))(U.quickPP=U.quickPP||[]).push(s.value);D.people=[...(U.quickPP||[])];D.names=namesOf(D)}
   if(get('time','s')){const a=tmin(val('time','s')),b=tmin(val('time','e'));if(a==null){D.time='';D.etime=''}else{D.time=m4(a);D.etime=b!=null&&b>a?m4(b):''}}
-  if(get('period')&&U.qPer){const P=U.qPer;D.s=dE(P.sd);D.e=dE(P.ed);D.time=m4(P.st);D.etime=m4(P.et)}
+  if(get('period')&&U.qPer&&!U.qPer.fz){const P=U.qPer;D.s=dE(P.sd);D.e=dE(P.ed);D.time=P.ad?'':m4(P.st);D.etime=P.ad?'':m4(P.et)}
   const k=kindOf(kd);const sh=get('show');
   if(sh){D.show={};SHOWV.forEach(([v])=>{const c=get('show',null,v);D.show[v]=!!(c&&c.checked)})}else if(k&&k.show&&!k.show.board)D.show={board:true};
   const fl={};F.items.forEach(it=>{if(qfBind(F,it)!=='field')return;const el=$(`#pop [data-q="${it.id}"]`);if(!el)return;let v=el.value.trim();if(it.t==='num'){if(v==='')return;v=Math.trunc(Number(v));if(!isFinite(v))return}else if(!v)return;fl[qfKey(it)]=v});
@@ -1396,21 +1409,63 @@ document.addEventListener('keydown',e=>{if(!$('#qfd')||!U.qfSel||/^(INPUT|TEXTAR
   if(m){e.preventDefault();e.stopPropagation();qfSave(F=>{const it=F.items.find(i=>i.id===U.qfSel);if(!it)return;if(e.shiftKey){it.w+=m[0]*QF_GRID;it.h+=m[1]*QF_GRID}else{it.x+=m[0]*QF_GRID;it.y+=m[1]*QF_GRID}})}
   else if(e.key==='Delete'){e.preventDefault();ACT.qfRmSel()}},true);
 
+/* ---- 帯を押したとき：登録ウィンドウと同じ形で、その予定の中身を出す（直せる人はその場で直して保存） ---- */
+function popEvent(o,x,y){const ev=o.ev;const st=tmin(ev.time),et=tmin(ev.etime);
+  const q={sd:o.sd,ed:o.ed,st:o.fz||st==null?null:st,et:o.fz||st==null?null:(et!=null&&(et>st||o.sd!==o.ed)?et:st+60),ad:st==null,fz:o.fz?periodTxt(ev,o):''};
+  if(q.st!=null&&o.sd!==o.ed&&q.et<=q.st){}/* 日をまたぐ */
+  popQuick(q,x,y,null,{ev:K.events.get(ev.id)||ev,key:o.key,o})}
+function qfFill(ev){const k=kindOf(ev.kind);$$('#pop [data-q]').forEach(el=>{const it=U.quickF.items.find(i=>i.id===el.dataset.q);if(!it)return;
+  switch(it.t){case'title':el.value=ev.title||'';break;case'conf':el.value=ev.conf||'ok';break;
+    case'writer':el.value=ev.writer||'';if(!ev.writer)el.placeholder=(writerOf(ev)||ev.by||K.name||'自分')+(writerOf(ev)?'':'（操作した人）');break;
+    case'note':el.value=ev.note||'';break;case'num':{const v=(ev.fields||{})[qfKey(it)];el.value=v==null?'':v;break}
+    case'time':if(tmin(ev.time)==null)el.value='';break;
+    case'show':{const v=el.dataset.qs;el.checked=ev.show?!!ev.show[v]:(v==='board'||!!(k&&k.show&&k.show[v]));break}}})}
+/* 変わったところを赤く */
+function qfRd(it,rc){const m={title:['title'],kind:['kind'],conf:['conf'],writer:['writer'],people:['names'],ppl:['names'],time:['time','etime'],period:['s','e','time','etime'],when:['s','e','time','etime'],note:['note'],num:['fields']}[it.t];return m?(rc(...m)?' rd':''):''}
+/* 窓の形にない項目は下に出す */
+function evExtra(ev,E,F,rc,can){const has=t=>F.items.some(i=>i.t===t),o=E.o;const nums=new Set(F.items.filter(i=>i.t==='num').map(qfKey));
+  const fl={};Object.keys(ev.fields||{}).forEach(k=>{if(!nums.has(k))fl[k]=ev.fields[k]});const ed=K.editingBy(ev.id);let h='';
+  if(!has('period')&&!has('when')&&!has('time'))h+=`<div class="row"><span>📅</span><span class="${rc('s','e','time','etime')}">${periodTxt(ev,o)}${o.fz?'':'　'+timeTxt(ev)}</span></div>`;
+  if(ev.rr&&ev.rr.freq)h+=`<div class="row"><span>🔁</span><span class="${rc('rr')}">${rrTxt(ev.rr)}</span></div>`;
+  if(!has('kind'))h+=`<div class="row"><span>🏷</span><span class="${rc('kind')}">${esc(kindName(ev.kind))}</span></div>`;
+  if(!has('writer')&&writerOf(ev))h+=`<div class="row"><span>✍</span><span class="${rc('writer')}">記入者：${esc(writerOf(ev))}</span></div>`;
+  if(!has('people')&&!has('ppl')&&ev.names)h+=`<div class="row"><span>👤</span><span class="${rc('names')}">${esc(ev.names)}</span></div>`;
+  if(has('people')&&ev.extra)h+=`<div class="row"><span>👤</span><span class="hint">一覧にない人：${esc(ev.extra)}</span></div>`;
+  if(!has('note')&&ev.note)h+=`<div class="row"><span>📝</span><span class="notefmt${rc('note')}">${linkify(ev.note.length>300?ev.note.slice(0,300)+'…':ev.note)}</span></div>`;
+  h+=fieldsRows({fields:fl},rc);
+  if((ev.links||[]).length)h+=`<div class="row"><span>🔗</span><span class="links${rc('links')}">${ev.links.map(l=>`<div><span class="lk" data-a="openLink" data-u="${esc(l.url)}">${esc(l.label||l.url)}</span></div>`).join('')}</span></div>`;
+  if((ev.images||[]).length)h+=`<div class="row"><span>🖼</span><span class="imgs${rc('images')}">${ev.images.slice(0,4).map(i=>`<figure><img data-img="${esc(i)}" data-a="lb"></figure>`).join('')}</span></div>`;
+  if(ed.length)h+=`<div class="warn">${esc(ed.join('・'))}さんが編集中です</div>`;
+  if(!can)h+=`<div class="hint">${denyTxt(ev)}</div>`;
+  h+=`<div class="meta">${ev.updatedAt?`更新 ${new Date(ev.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:''}${ev.by?`・${esc(ev.by)}さん`:''}</div>`;
+  return h?`<div style="margin-top:6px">${h}</div>`:''}
+/* 窓で直した中身を、元の予定に重ねる（窓にない項目はそのまま） */
+function qfMerge(E,D0){const o=E.o,F=U.quickF,has=t=>F.items.some(i=>i.t===t);const ev=K.events.get(E.ev.id)||E.ev;
+  const X=JSON.parse(JSON.stringify(ev));if(o.rdate){X.s=dE(o.sd);X.e=dE(o.ed)}
+  if(has('title'))X.title=D0.title;X.kind=D0.kind;if(has('conf'))X.conf=D0.conf;
+  if(has('writer')){X.writer=D0.writer;X.writerId=D0.writerId;if(X.writer)delete X.role}
+  if(has('people')){X.people=D0.people;X.names=namesOf(X)}
+  if(has('time')&&!o.fz){X.time=D0.time;X.etime=D0.etime}
+  if(has('period')&&!o.fz){X.s=D0.s;X.e=D0.e;X.time=D0.time;X.etime=D0.etime}
+  if(has('note'))X.note=D0.note;if(has('show'))X.show=D0.show;
+  if(has('num')){const f={...(X.fields||{})};F.items.filter(i=>i.t==='num').forEach(i=>delete f[qfKey(i)]);Object.assign(f,D0.fields||{});if(Object.keys(f).length)X.fields=f;else delete X.fields}
+  return X}
+
 
 /* ---- 部品「期間」：mm/dd hh:mm 〜 mm/dd hh:mm
    はじめはカレンダーで押した日時（日だけのときは 9:00）、おわりは押した位置＋1時間（ドラッグで範囲を選んだときはその終わり）。
    日はカレンダーのボタン、時刻は Android の目覚ましのような丸い文字盤（時→分の順、外側 1〜12・内側 13〜23 と 00、分は 5 分ごと） ---- */
 const qpMD=s=>`${p2(+s.slice(5,7))}/${p2(+s.slice(8,10))}`;
 const qpAbs=(d,m)=>dayN('2000-01-01',d)*1440+m;
-function qpInit(q){const st=q.st!=null?q.st:9*60;let ed=q.ed,et=q.st!=null?q.et:st+60;if(q.st!=null&&(et==null||et<=st||(et>=1440&&st+60>1440)))et=st+60;
-  if(et>=1440){ed=addS(ed,Math.floor(et/1440));et%=1440}U.qPer={sd:q.sd,st,ed,et}}
+function qpInit(q){const st=q.st!=null?q.st:9*60;let ed=q.ed,et=q.st!=null?q.et:st+60;if(q.st!=null&&q.sd===q.ed&&(et==null||et<=st||(et>=1440&&st+60>1440)))et=st+60;
+  if(et>=1440){ed=addS(ed,Math.floor(et/1440));et%=1440}U.qPer={sd:q.sd,st,ed,et,ad:!!q.ad,fz:q.fz||''}}
 /* おわりがはじめより前にならないようにする（はじめを動かしたときは長さを保つ） */
-function qpFix(prev,which){const P=U.qPer;if(which==='s'&&prev){const len=qpAbs(prev.ed,prev.et)-qpAbs(prev.sd,prev.st);let e=qpAbs(P.sd,P.st)+Math.max(5,len);const base=qpAbs(P.sd,0);P.ed=addS(P.sd,Math.floor((e-base)/1440));P.et=(e-base)%1440}
+function qpFix(prev,which){const P=U.qPer;if(P.ad){if(which==='s'&&prev)P.ed=addS(P.sd,Math.max(0,dayN(prev.sd,prev.ed)));if(P.ed<P.sd){P.ed=P.sd;toast('おわりの日は、はじめの日より後にしてください')}return}if(which==='s'&&prev){const len=qpAbs(prev.ed,prev.et)-qpAbs(prev.sd,prev.st);let e=qpAbs(P.sd,P.st)+Math.max(5,len);const base=qpAbs(P.sd,0);P.ed=addS(P.sd,Math.floor((e-base)/1440));P.et=(e-base)%1440}
   if(qpAbs(P.ed,P.et)<=qpAbs(P.sd,P.st)){let e=P.st+60;P.ed=P.sd;if(e>=1440){P.ed=addS(P.sd,1);e-=1440}P.et=e;toast('おわりは、はじめより後にしてください（1時間後にしました）')}}
-function qpHtml(live){const P=live&&U.qPer?U.qPer:{sd:'2026-12-08',st:600,ed:'2026-12-08',et:660};const a=live?'':' tabindex="-1" disabled';
-  const b=(w,d,m)=>`<button class="qpd"${live?` data-a="qpCal" data-w="${w}"`:a} title="日を選ぶ">📅 ${qpMD(d)}</button><button class="qpt"${live?` data-a="qpClk" data-w="${w}"`:a} title="時刻を選ぶ">${mtxt(m)}</button>`;
+function qpHtml(live){const P=live&&U.qPer?U.qPer:{sd:'2026-12-08',st:600,ed:'2026-12-08',et:660};if(live&&P.fz)return `<span class="qwhen">📅 ${esc(P.fz)}</span><span class="hint">（日があいまいな予定は「詳しく書く」で直します）</span>`;const a=live?'':' tabindex="-1" disabled';
+  const b=(w,d,m)=>`<button class="qpd"${live?` data-a="qpCal" data-w="${w}"`:a} title="日を選ぶ">📅 ${qpMD(d)}</button><button class="qpt"${live?` data-a="qpClk" data-w="${w}"`:a} title="時刻を選ぶ">${P.ad?'終日':mtxt(m)}</button>`;
   return `${b('s',P.sd,P.st)}<span class="qpto">〜</span>${b('e',P.ed,P.et)}`}
-function qpRefresh(){$$('#pop .qper').forEach(x=>x.innerHTML=qpHtml(true));const w=$('#pop .qwhen');if(w&&U.qPer){const P=U.qPer;w.textContent=`📅 ${P.sd===P.ed?mdw(P.sd):mdw(P.sd)+' 〜 '+mdw(P.ed)}　${mtxt(P.st)}〜${mtxt(P.et)}`}}
+function qpRefresh(){$$('#pop .qper').forEach(x=>x.innerHTML=qpHtml(true));const w=$('#pop .qwhen');if(w&&U.qPer){const P=U.qPer;w.textContent=`📅 ${P.sd===P.ed?mdw(P.sd):mdw(P.sd)+' 〜 '+mdw(P.ed)}　${P.ad?'終日':mtxt(P.st)+'〜'+mtxt(P.et)}`}}
 const qpOv=html=>{$$('#pop .qov').forEach(x=>x.remove());const d=document.createElement('div');d.className='qov';d.innerHTML=`<div class="qovb">${html}</div>`;$('#pop').appendChild(d);return d};
 const qpClose=()=>{$$('#pop .qov').forEach(x=>x.remove());U.qpCal=null;U.qpClk=null};
 
@@ -1440,7 +1495,7 @@ function qpClkDraw(){const K2=U.qpClk;
     :`<div class="qck-dial" id="qckDial">${qpDial()}</div>`;
   qpOv(`<div class="qclk"><div class="qck-lbl">${K2.w==='s'?'はじめ':'おわり'}の時刻</div>
   <div class="qck-big"><b data-a="qckMode" data-m="h" class="${K2.mode==='h'&&!K2.kb?'on':''}">${p2(K2.h)}</b><span>:</span><b data-a="qckMode" data-m="m" class="${K2.mode==='m'&&!K2.kb?'on':''}">${p2(K2.m)}</b></div>
-  ${body}<div class="qov-f"><button class="ib" data-a="qckKb" title="${K2.kb?'文字盤で選ぶ':'数字で入れる'}">${K2.kb?'🕘':'⌨'}</button><span style="flex:1"></span><button class="btn sm" data-a="qpOvX">やめる</button><button class="btn sm pri" data-a="qckOk">OK</button></div></div>`);
+  ${body}<div class="qov-f"><button class="ib" data-a="qckKb" title="${K2.kb?'文字盤で選ぶ':'数字で入れる'}">${K2.kb?'🕘':'⌨'}</button><button class="btn sm" data-a="qckAllDay" title="時刻なし（終日）にする">終日</button><span style="flex:1"></span><button class="btn sm" data-a="qpOvX">やめる</button><button class="btn sm pri" data-a="qckOk">OK</button></div></div>`);
   if(K2.kb)setTimeout(()=>$('#qckH')?.focus(),0)}
 function qckRead(){const K2=U.qpClk;if(!K2||!K2.kb)return;const h=Math.trunc(+$('#qckH').value),m=Math.trunc(+$('#qckM').value);if(isFinite(h))K2.h=Math.max(0,Math.min(23,h));if(isFinite(m))K2.m=Math.max(0,Math.min(59,m))}
 function qckAt(e){const d=$('#qckDial svg');if(!d)return;const r=d.getBoundingClientRect(),sc=256/r.width;const x=(e.clientX-r.left)*sc-128,y=(e.clientY-r.top)*sc-128;
@@ -1463,6 +1518,34 @@ Object.assign(ACT,{
   qpCalPick:el=>{const C=U.qpCal,P=U.qPer,prev={...P};if(C.w==='s')P.sd=el.dataset.d;else P.ed=el.dataset.d;qpFix(prev,C.w);qpClose();qpRefresh()},
   qckMode:el=>{const K2=U.qpClk;qckRead();K2.kb=false;K2.mode=el.dataset.m;qpClkDraw()},
   qckKb:()=>{const K2=U.qpClk;qckRead();K2.kb=!K2.kb;qpClkDraw()},
-  qckOk:()=>{const K2=U.qpClk;if(!K2)return;qckRead();const P=U.qPer,prev={...P},m=K2.h*60+K2.m;if(K2.w==='s')P.st=m;else P.et=m;qpFix(prev,K2.w);qpClose();qpRefresh()}});
+  qckOk:()=>{const K2=U.qpClk;if(!K2)return;qckRead();const P=U.qPer,prev={...P},m=K2.h*60+K2.m;if(P.ad){P.ad=false;if(K2.w==='s'){P.et=Math.min(1435,m+60)}else{P.st=Math.max(0,m-60)}}if(K2.w==='s')P.st=m;else P.et=m;qpFix(prev,K2.w);qpClose();qpRefresh()},
+  qckAllDay:()=>{const P=U.qPer;P.ad=true;qpClose();qpRefresh()}});
+
+
+/* ===== 帯に出すもの（種類ごと） kind.bar=[項目…]。ないときは BAR_DEF ===== */
+const BAR_ITEMS=[['time','はじめの時刻'],['kind','種類名'],['title','題名'],['names','人'],['writer','記入者'],['conf','確度'],['fields','追加の項目'],['note','メモ（はじめの20字）'],['icons','印（🔁🔗🖼）'],['etime','おわりの時刻（右端）']];
+const BAR_DEF=['time','kind','title','names','icons','etime'];
+function barCfg(kd){const k=kindOf(kd);return new Set(k&&Array.isArray(k.bar)?k.bar:BAR_DEF)}
+/* 帯の中身。showS／showE＝はじめ・おわりの時刻を出してよい帯か（呼ぶ側で日をまたぐかを見る） */
+function barInner(o,u,showS,showE){const ev=o.ev,C=barCfg(ev.kind);let h='';
+  if(showS&&C.has('time'))h+=`<span class="tm${rdc(u,'time','etime','s','e')}">${mtxt(tmin(ev.time))}</span>`;
+  if(C.has('kind'))h+=`<span class="k${rdc(u,'kind')}">${esc(kindName(ev.kind))}</span>`;
+  if(C.has('title')&&ev.title)h+=`<span class="${rdc(u,'title')}">${esc(ev.title)}</span>`;
+  if(C.has('names')&&ev.names)h+=`<span class="nm${rdc(u,'names')}">${esc(ev.names)}</span>`;
+  if(C.has('writer')&&writerOf(ev))h+=`<span class="nm${rdc(u,'writer')}">✍${esc(writerOf(ev))}</span>`;
+  if(C.has('conf')&&ev.conf&&ev.conf!=='ok')h+=`<span class="nm${rdc(u,'conf')}">${esc(CONF[ev.conf]||'')}</span>`;
+  if(C.has('fields')&&ev.fields)h+=Object.keys(ev.fields).map(k=>`<span class="nm${rdc(u,'fields')}">${esc(k)}:${esc(String(ev.fields[k]))}</span>`).join('');
+  if(C.has('note')&&ev.note)h+=`<span class="nm${rdc(u,'note')}">${esc(ev.note.replace(/\s+/g,' ').slice(0,20))}</span>`;
+  if(C.has('icons'))h+=`${ev.rr&&ev.rr.freq?' 🔁':''}${(ev.links||[]).length?' 🔗':''}${(ev.images||[]).length?' 🖼':''}`;
+  if(showE)h+=`<span class="te${rdc(u,'etime','e')}">〜${mtxt(tmin(ev.etime))}</span>`;
+  return h}
+const barEnd=ev=>barCfg(ev.kind).has('etime');
+/* 設定（種類のタブ）に出す表 */
+function barSetHtml(S){return `<h4>帯に出すもの</h4><div class="info">種類ごとに、カレンダーの帯に出すものを選びます（出る順番は左から）。時刻のない予定には時刻は出ません。</div>
+  <table class="st"><tr><th>種類</th>${BAR_ITEMS.map(([,n])=>`<th class="c" style="font-size:11px">${n}</th>`).join('')}<th></th></tr>
+  ${S.kinds.map((k,i)=>{const C=barCfg(k.id);return `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${kindCol(k)};margin-right:5px"></i>${esc(k.name)}</td>${BAR_ITEMS.map(([f])=>`<td class="c"><input type="checkbox" data-s="kBar" data-i="${i}" data-f="${f}" ${C.has(f)?'checked':''}></td>`).join('')}<td>${Array.isArray(k.bar)?`<button class="btn sm" data-a="kBarDef" data-i="${i}">初めに戻す</button>`:''}</td></tr>`}).join('')}</table>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.s!=='kBar')return;const i=+t.dataset.i,f=t.dataset.f;
+  saveSet(S=>{const k=S.kinds[i];if(!k)return;const C=new Set(Array.isArray(k.bar)?k.bar:BAR_DEF);t.checked?C.add(f):C.delete(f);k.bar=BAR_ITEMS.map(([x])=>x).filter(x=>C.has(x))})});
+Object.assign(ACT,{kBarDef:el=>saveSet(S=>{const k=S.kinds[+el.dataset.i];if(k)delete k.bar})});
 
 </script></body></html>
