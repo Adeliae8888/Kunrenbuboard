@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.1</title>
+<title>訓練部ボード Ver.1.2</title>
 <style>
 input,select,textarea,button{font-size:calc(13px*var(--fs,1))}
 
@@ -188,7 +188,7 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.1</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.2</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -280,7 +280,7 @@ function create(opt){
   const E={app:opt.app||'board',client:clientId(opt.app||'board'),store:null,mode:'local',
     events:new Map(),notes:new Map(),memos:new Map(),tomb:new Map(),settings:null,pev:new Map(),pstore:null,pname:'',
     offsets:new Map(),signal:null,presence:new Map(),error:'',status:'',lastOk:0,
-    name:opt.name||'',editing:'',admin:false,readonly:false,onChange:opt.onChange||(()=>{}),onPresence:opt.onPresence||(()=>{}),
+    name:opt.name||'',editing:'',admin:false,readonly:false,onChange:opt.onChange||(()=>{}),onPresence:opt.onPresence||(()=>{}),onAdminLost:opt.onAdminLost||(()=>{}),adminAt:0,
     interval:3000,timer:null,beatTimer:null,busy:false,loaded:false,logName:'',logSize:0,snapTs:0};
   const lww=(m,o,kind)=>{const cur=m.get(o.id),t=E.tomb.get(kind+':'+o.id);if(t&&t>=(o.updatedAt||0))return false;if(cur&&(cur.updatedAt||0)>(o.updatedAt||0))return false;if(cur&&cur.updatedAt===o.updatedAt&&JSON.stringify(cur)===JSON.stringify(o))return false;m.set(o.id,o);return true};
   const kill=(m,id,at,kind)=>{const cur=m.get(id);const t=E.tomb.get(kind+':'+id)||0;if(at>t)E.tomb.set(kind+':'+id,at);if(cur&&(cur.updatedAt||0)<=at){m.delete(id);return true}return false};
@@ -331,14 +331,21 @@ function create(opt){
   E.start=function(){E.stop();if(E.mode!=='folder')return;
     E.timer=setInterval(async()=>{if(E.busy)return;E.busy=true;try{const sg=await E.store.read(F.signal);E.lastOk=Date.now();E.error='';
         if(sg!==E.signal){E.signal=sg;if(await readLogs())E.onChange('remote')}}catch(e){E.error=e.message||String(e)}finally{E.busy=false}},E.interval);
-    const beat=async()=>{try{await E.store.write(`${DIR.pres}/${E.client}.json`,JSON.stringify({name:E.name,app:E.app,editing:E.editing,at:Date.now()}));
+    const beat=async()=>{try{await E.store.write(`${DIR.pres}/${E.client}.json`,presJ());
         const names=(await E.store.list(DIR.pres)).filter(n=>n.endsWith('.json'));const P=new Map();
         for(const n of names){const o=await readJson(DIR.pres+'/'+n);if(!o)continue;const id=n.replace(/\.json$/,'');if(Date.now()-o.at>40000){if(Date.now()-o.at>864e5)E.store.remove(DIR.pres+'/'+n).catch(()=>{});continue}if(id!==E.client)P.set(id,o)}
-        E.presence=P;E.onPresence(P)}catch(e){E.error=e.message||String(e)}};
-    beat();E.beatTimer=setInterval(beat,10000)};
+        E.presence=P;
+        if(E.admin){const o=[...P.entries()].find(([id,q])=>q.admin&&((q.adminAt||0)>(E.adminAt||0)||((q.adminAt||0)===(E.adminAt||0)&&id>E.client)));if(o){E.admin=false;E.adminAt=0;E.store.write(`${DIR.pres}/${E.client}.json`,presJ()).catch(()=>{});E.onAdminLost(o[1].name||'')}}
+        E.onPresence(P)}catch(e){E.error=e.message||String(e)}};
+    E.beatNow=beat;beat();E.beatTimer=setInterval(beat,10000)};
   E.stop=function(){clearInterval(E.timer);clearInterval(E.beatTimer);E.timer=E.beatTimer=null;
     if(E.store&&E.mode==='folder')E.store.remove(`${DIR.pres}/${E.client}.json`).catch(()=>{})};
-  E.setEditing=function(id){E.editing=id||'';if(E.mode==='folder'&&E.store)E.store.write(`${DIR.pres}/${E.client}.json`,JSON.stringify({name:E.name,app:E.app,editing:E.editing,at:Date.now()})).catch(()=>{})};
+  function presJ(){return JSON.stringify({name:E.name,app:E.app,editing:E.editing,admin:!!E.admin,adminAt:E.admin?(E.adminAt||0):0,at:Date.now()})}
+  E.setEditing=function(id){E.editing=id||'';if(E.mode==='folder'&&E.store)E.store.write(`${DIR.pres}/${E.client}.json`,presJ()).catch(()=>{})};
+  /* ほかのPCのまとめ役（いま開いているもの） */
+  E.otherAdmin=()=>[...E.presence.values()].find(q=>q.admin&&Date.now()-q.at<=40000)||null;
+  const adminOn=()=>{E.adminAt=Date.now();if(E.mode==='folder'&&E.store)E.store.write(`${DIR.pres}/${E.client}.json`,presJ()).catch(()=>{})};
+  E.adminOff=()=>{E.admin=false;E.adminAt=0;if(E.mode==='folder'&&E.store)E.store.write(`${DIR.pres}/${E.client}.json`,presJ()).catch(()=>{})};
   E.editingBy=id=>[...E.presence.values()].filter(p=>p.editing===id).map(p=>p.name||'（名前なし）');
   /* イベントを書く。base＝開いたときの updatedAt。ほかの人が後から直していたら conflict を返す（force で上書き） */
   E.putEvent=async function(o,{base,force}={}){
@@ -383,16 +390,16 @@ function create(opt){
   E.delImage=id=>E.store.remove(`${DIR.img}/${id}`).catch(()=>{});
   /* まとめ役 */
   E.adminInfo=()=>readJson(F.admin);
-  E.setAdmin=async function(pw){const salt=rid('s');await E.store.write(F.admin,JSON.stringify({salt,hash:await sha(salt+pw),by:E.name,at:Date.now()}));E.admin=true};
+  E.setAdmin=async function(pw){const salt=rid('s');await E.store.write(F.admin,JSON.stringify({salt,hash:await sha(salt+pw),by:E.name,at:Date.now()}));E.admin=true;adminOn()};
   E.placeMark=async function(name){const m={format:'kunrenbuboard-mark',id:rid('b'),name:name||E.store.name,by:E.name,at:Date.now()};await E.store.write(MARK,JSON.stringify(m,null,1));E.mark=m;return m};
-  E.login=async function(pw){const a=await readJson(F.admin);if(!a)return false;E.admin=(await sha(a.salt+pw))===a.hash;return E.admin};
+  E.login=async function(pw){const a=await readJson(F.admin);if(!a)return false;E.admin=(await sha(a.salt+pw))===a.hash;if(E.admin)adminOn();return E.admin};
   E.snapshot=snapshot;
   return E}
 return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards,markIssues};
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.1';
+const APP_VER='1.2';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -903,8 +910,17 @@ let setT;function saveSet(fn){if(!wok())return;if(!canSet()){toast('設定はま
 /* たまった直しを、いちばん新しい設定の上に当てて保存する */
 const setNorm=S=>{const D=SET();if(!S.kinds||!S.kinds.length)S.kinds=JSON.parse(JSON.stringify(D.kinds));if(!S.roles||!S.roles.length)S.roles=JSON.parse(JSON.stringify(D.roles));S.people=S.people||[];S.groups=S.groups||[];S.kinds.forEach((k,i)=>{if(!k.color)k.color=KCOL[i%KCOL.length]})};
 async function setFlush(){const q=U.setQ||[];U.setQ=[];if(!q.length)return;const before=JSON.stringify(K.settings);
-  try{await K.updateSettings([setNorm,...q])}catch(e){toast('設定を保存できませんでした：'+(e.message||e),5000);return}
-  if(JSON.stringify(K.settings)!==before){U._wkKeep=true;render();if($('#setm')&&!(document.activeElement&&$('#setm').contains(document.activeElement)&&document.activeElement.matches('input[type=text],input:not([type]),textarea')))rSettings()}}
+  try{await K.updateSettings([setNorm,...q])}catch(e){U.setQ=[...q,...(U.setQ||[])];toast('設定を保存できませんでした：'+(e.message||e),5000);return}
+  setOverlay();
+  if(JSON.stringify(K.settings)!==before){U._wkKeep=true;render();setRedraw()}}
+/* まだ保存していない直しを、読み込んだ設定の上にもう一度当てて見せる（保存中・読込中に直したものが一瞬もどらないように） */
+function setOverlay(){const q=U.setQ||[];if(!q.length||!K.settings)return;const S=JSON.parse(JSON.stringify(K.settings));q.forEach(f=>{try{f(S)}catch(e){console.warn(e)}});K.settings=S}
+/* 設定の画面を描き直す。文字の入力・プルダウンを使っている間は待って、離れたときに描き直す */
+function setBusy(){const m=$('#setm'),a=document.activeElement;return !!(m&&a&&m.contains(a)&&a.matches('input[type=text],input[type=password],input[type=number],input:not([type]),textarea,select'))}
+function setRedraw(){if(!$('#setm'))return;if(setBusy()){U.setDirty=true;return}U.setDirty=false;rSettings()}
+document.addEventListener('focusout',e=>{if(U.setDirty&&$('#setm')&&$('#setm').contains(e.target))setTimeout(()=>{if(U.setDirty&&!setBusy())setRedraw()},0);
+  if(U.detDirty&&U.det&&$('#det')&&$('#det').contains(e.target))setTimeout(()=>{if(U.detDirty&&!detBusy()){U.detDirty=false;rDetail()}},0)});
+function detBusy(){const m=$('#det'),a=document.activeElement;return !!(m&&a&&m.contains(a)&&a.matches('select'))}
 
 /* ---- 共有フォルダにつなぐ ---- */
 async function connectDir(h,ask,setup){try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
@@ -1014,9 +1030,9 @@ const ACT={
   pickDir:()=>pickDir(),placeMark:()=>placeMarkHere(),
   reconnect:async()=>{const h=await META.get('dir');if(h)await connectDir(h,true)},
   useLocal:async()=>{if(!await switchOk('このPCだけで使う'))return;if(!confirm('共有フォルダから離れて、このPCだけのボードに切り替えますか。\n（共有フォルダの中身は消えません）'))return;await META.del('dir');$('#banner').style.display='none';K.readonly=false;await K.useLocal();render();if($('#setm'))rSettings()},
-  login:async()=>{if(await K.login($('#sPw').value)){toast('まとめ役で入りました');rSettings();render()}else toast('合言葉がちがいます')},
-  setPw:async()=>{const v=$('#sPw').value;if(v.length<4){toast('合言葉は4文字以上にしてください');return}await K.setAdmin(v);await setLock();toast('合言葉を決めました');rSettings();renderChip()},
-  logout:()=>{K.admin=false;rSettings();render()},
+  login:async()=>{if(!await adminFree())return;if(await K.login($('#sPw').value)){toast('まとめ役で入りました');rSettings();render()}else toast('合言葉がちがいます')},
+  setPw:async()=>{const v=$('#sPw').value;if(v.length<4){toast('合言葉は4文字以上にしてください');return}if(!K.admin&&!await adminFree())return;await K.setAdmin(v);await setLock();toast('合言葉を決めました');rSettings();renderChip()},
+  logout:async()=>{await setFlush();K.adminOff();rSettings();render()},
   kUp:el=>saveSet(S=>{const i=+el.dataset.i;[S.kinds[i-1],S.kinds[i]]=[S.kinds[i],S.kinds[i-1]]}),
   kDn:el=>saveSet(S=>{const i=+el.dataset.i;[S.kinds[i+1],S.kinds[i]]=[S.kinds[i],S.kinds[i+1]]}),
   kDel:el=>{const S=SET(),k=S.kinds[+el.dataset.i];const n=[...K.events.values()].filter(e=>e.kind===k.id).length;if(S.kinds.length<2){toast('種類は1つ以上いります');return}
@@ -1080,7 +1096,8 @@ setInterval(()=>sbSync(),5*60000);
 
 /* ---- 起動 ---- */
 const K=KBE.create({app:'board',idb:'kunrenbuBoard',name:LS.get('name',''),
-  onChange:why=>{if(why==='remote'){U._wkKeep=true;U.remoteAt=Date.now();if(!DR&&$('#pop').style.display!=='block')render();else renderChip();if(U.det)rDetail();if($('#setm')&&U.stab!=='base'&&!(document.activeElement&&$('#setm').contains(document.activeElement)&&document.activeElement.matches('input[type=text],input[type=password],input:not([type]),textarea')))rSettings()}
+  onAdminLost:n=>{setFlush();toast(`${n||'ほかのPC'} さんがまとめ役になったので、このPCはまとめ役でなくなりました`,7000);setRedraw();render()},
+  onChange:why=>{if(why==='remote'){U._wkKeep=true;U.remoteAt=Date.now();if(!DR&&$('#pop').style.display!=='block')render();else renderChip();setOverlay();if(U.det){if(detBusy())U.detDirty=true;else rDetail()}if($('#setm')&&U.stab!=='base'){const j=JSON.stringify(K.settings);if(j!==U.setJ){U.setJ=j;setRedraw()}}}
     saveCache();sbSoon()},
   onPresence:()=>{renderChip();if(U.det){const t=U.det;const id=t.o&&t.o.ev.id;if(id){const w=$('#det .warn');const n=K.editingBy(id).length;if(!!w!==!!n)rDetail()}}}});
 /* 文字の大きさ：50% がもとの大きさ。0%＝0.5倍、100%＝1.5倍。このPCだけ */
@@ -1308,6 +1325,9 @@ document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='wgw'&&(U.view
    ・目印はまとめ役が置く（新しく作るとき、または前の版のフォルダで合言葉を入れたとき）。
    ・このPCは一度つないだボード（目印の番号）を覚え、ほかのボードやこのPCだけに切り替えるには、いまのボードの合言葉がいる。 */
 const canSet=()=>K.mode!=='folder'||K.admin;
+/* まとめ役は1人だけ。ほかのPCがまとめ役なら、代わるかを聞く（代わると相手はまとめ役でなくなる） */
+async function adminFree(){if(K.mode!=='folder')return true;try{if(K.beatNow)await K.beatNow()}catch(_){}const o=K.otherAdmin();if(!o)return true;const n=o.name||'ほかのPC';
+  return confirm(`いま ${n} さんがまとめ役になっています。まとめ役は1人だけです。\n代わりにまとめ役になりますか（${n} さんはまとめ役でなくなります）。`)}
 /* 入力欄つきの小さな窓。btns=[[値,文字,class]]。戻り値 {b:値, v:{id:入力}} */
 function askForm(title,body,btns){return new Promise(res=>{const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="box sm"><div class="mh"><h3>${title}</h3></div><div class="mb">${body}</div><div class="mf">${btns.map((b,i)=>`<button class="btn ${b[2]||''}" data-i="${i}">${b[1]}</button>`).join('')}</div></div>`;
@@ -1347,7 +1367,7 @@ async function setupBoard(h,legacy,v){const pw=v.nbPw||'';
   else{if(pw.length<4){toast('合言葉は4文字以上にしてください');return}if(!legacy&&pw!==v.nbPw2){toast('合言葉が2回で同じになっていません');return}}
   if(!await switchOk('新しい共有フォルダを作る','__new'))return;
   if(!await connectDir(h,true,true))return;
-  if(ai)await K.login(pw);else await K.setAdmin(pw);
+  if(!await adminFree())return;if(ai)await K.login(pw);else await K.setAdmin(pw);
   await K.placeMark(legacy?h.name:(v.nbName||'').trim()||h.name);await setLock();
   toast(`「${K.mark.name}」を共有フォルダに決めました（まとめ役で入っています）`,5000);render();if($('#setm'))rSettings()}
 function noMarkBanner(){if(K.mode!=='folder'||K.mark)return;const b=$('#banner');b.innerHTML=`<span>共有フォルダ「${esc(K.store.name)}」には目印がないため、見るだけです。まとめ役が「⚙ 設定」で合言葉を入れて目印を置くと、みんなが使えるようになります。</span><button class="btn sm" data-a="settings">⚙ 設定</button>`;b.style.display='flex'}
@@ -1525,8 +1545,8 @@ function qfApply(Q,kd,fn){const f=Q;const A=!f?{def:null,kinds:{}}:f.items?{def:
   const cur=kd?(qfOk(A.kinds[kd])?A.kinds[kd]:null):(qfOk(A.def)?A.def:QF_DEF());if(!cur)return Q;const F=JSON.parse(JSON.stringify(qfNorm(cur)));fn(F);F.items=qfNorm(F).items;
   F.items.forEach(i=>{i.w=Math.max(QF_GRID*3,Math.min(F.w,i.w));i.h=Math.max(QF_GRID*2,i.h);i.x=Math.max(0,Math.min(F.w-i.w,i.x));i.y=Math.max(0,i.y)});
   F.h=Math.max(F.h,...F.items.map(i=>i.y+i.h));const N={def:A.def||QF_DEF(),kinds:A.kinds};if(kd)N.kinds[kd]=F;else N.def=F;return N}
-function qfSave(fn){if(!canSet()){toast('設定はまとめ役だけが変えられます');rSettings();return}if(!qfTarget())return;const kd=U.qfKind||'';let ran=false;
-  saveSet(S=>{const g=ran?(F=>{const sel=U.qfSel;fn(F);U.qfSel=sel}):fn;ran=true;S.qform=qfApply(S.qform,kd,g)})}
+function qfSave(fn){if(!canSet()){toast('設定はまとめ役だけが変えられます');rSettings();return}if(!qfTarget())return;const kd=U.qfKind||'',sel0=U.qfSel;let ran=false;
+  saveSet(S=>{const g=ran?(F=>{const cur=U.qfSel;U.qfSel=sel0;try{fn(F)}finally{U.qfSel=cur}}):fn;ran=true;S.qform=qfApply(S.qform,kd,g)})}
 function qfSetAll(fn){if(!canSet()){toast('設定はまとめ役だけが変えられます');return}const A=qfAll();const N={def:A.def||QF_DEF(),kinds:{...A.kinds}};fn(N);saveSet(S=>{S.qform=N})}
 function qfFree(F,w,h){for(let y=0;y<2000;y+=QF_GRID)for(let x=0;x+w<=F.w;x+=QF_GRID){if(!F.items.some(i=>x<i.x+i.w&&x+w>i.x&&y<i.y+i.h&&y+h>i.y))return{x,y}}return{x:0,y:F.h}}
 const qfNewId=t=>t+K.rid();
