@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.2</title>
+<title>訓練部ボード Ver.1.3</title>
 <style>
 input,select,textarea,button{font-size:calc(13px*var(--fs,1))}
 
@@ -20,6 +20,12 @@ header .ttl{font-size:calc(20px*var(--fs,1));font-weight:500;margin:0 8px;white-
 .wrap{flex:1;display:flex;min-height:0}
 aside{width:236px;flex:none;border-right:1px solid var(--line);padding:10px 12px;overflow:auto;background:var(--side)}
 aside h4{margin:14px 0 6px;font-size:calc(12px*var(--fs,1));color:#3c4043}
+aside .sdl a{display:block;padding:3px 5px;border-radius:4px;color:#1a73e8;text-decoration:none;font-size:calc(13px*var(--fs,1));word-break:break-all}aside .sdl a:hover{background:#e8f0fe}
+aside .sdb{border:1px dashed #b8bec6;border-radius:6px;padding:4px 6px;margin:8px 0;background:#fff}aside .sdb.hid{opacity:.55}aside .sdb.hid>*:not(.sdt){display:none}
+aside .sdt{display:flex;gap:3px;align-items:center;font-size:calc(12px*var(--fs,1))}aside .sdt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}aside .sdt button{font-size:calc(11px*var(--fs,1));padding:1px 5px;border:1px solid var(--line);background:#f8f9fa;border-radius:4px;cursor:pointer}
+aside .sdb input,aside .sdb textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;padding:2px 4px;font-size:calc(12px*var(--fs,1));margin:2px 0}
+aside .sdr{display:flex;gap:2px;align-items:center}aside .sdr input{flex:1;min-width:0}aside .sdr b{cursor:pointer;color:#d93025;padding:0 3px}
+aside .sdf{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px}
 .mini{user-select:none}.mini .mh{display:flex;align-items:center;justify-content:space-between;font-weight:600;margin-bottom:4px}.mini .mh button{border:0;background:none;width:24px;height:24px;border-radius:50%}.mini .mh button:hover{background:#e8eaed}
 .mini table{border-collapse:collapse;width:100%;table-layout:fixed}.mini th{font-size:calc(10px*var(--fs,1));color:var(--sub);font-weight:400;padding:2px 0}.mini td{text-align:center;font-size:calc(11px*var(--fs,1));padding:0;height:24px}
 .mini td span{display:inline-block;width:22px;height:22px;line-height:22px;border-radius:50%;cursor:pointer}.mini td span:hover{background:#e8eaed}.mini td.o span{color:#b0b4b9}.mini td.t span{background:var(--today);color:#fff}.mini td.s span{background:#c6dafc}.mini td.t.s span{background:var(--today)}.mini td.sun{color:#d93025}.mini td.sat{color:#1967d2}
@@ -188,7 +194,7 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .mc.gh,.wadin .cols>div.gh{background:rgba(26,115,232,.14)!important}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.2</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.3</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -323,8 +329,8 @@ function create(opt){
     if(E.mode==='folder')for(const n of(await E.store.list(DIR.log)).filter(n=>n.endsWith('.jsonl'))){try{const f=await E.store._file(DIR.log+'/'+n);if(f&&f.lastModified<s.ts-2*864e5)await E.store.remove(DIR.log+'/'+n)}catch(_){}}}
   /* ---- 外から使う ---- */
   E.rid=rid;E.DIR=DIR;E.F=F;
-  E.useLocal=async function(){E.stop();E.store=idbStore(opt.idb||'kunrenbuBoard');E.mode='local';await loadAll();E.onChange('load')};
-  E.useFolder=async function(handle){E.stop();E.store=folderStore(handle);E.mode='folder';E.admin=false;E.mark=await readMark(handle);
+  E.useLocal=async function(){E.stop();E.readonly=false;E.store=idbStore(opt.idb||'kunrenbuBoard');E.mode='local';await loadAll();E.onChange('load')};
+  E.useFolder=async function(handle){E.stop();E.store=folderStore(handle);E.mode='folder';E.admin=false;E.readonly=false;E.mark=await readMark(handle);
     if(!await E.store.read(F.readme).catch(()=>null))await E.store.write(F.readme,'訓練部ボードの共同編集フォルダです。\r\n中のファイルは手で直さないでください。\r\nイベントは「イベント」フォルダに1件1ファイルで入っています。\r\n').catch(()=>{});
     await loadAll();E.start();E.onChange('load')};
   E.reloadAll=async()=>{await loadAll(true);await snapshot().catch(()=>{});E.onChange('load')};
@@ -399,7 +405,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards,mar
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.2';
+const APP_VER='1.3';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -555,18 +561,65 @@ function render(){const s=U.sel,d=pd(s);seenSync();
   rNotes();renderChip()}
 
 /* ---- 左：小さなカレンダー・絞り込み・凡例・月のメモ ---- */
-function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=monday(f),T=todayS();
+function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=monday(f),T=todayS();const B={};
   let h=`<div class="mini"><div class="mh"><button data-a="miniM" data-n="-1">‹</button><span>${f.getFullYear()}年${f.getMonth()+1}月</span><button data-a="miniM" data-n="1">›</button></div><table><tr>${WDM.map(w=>`<th>${w}</th>`).join('')}</tr>`;
   for(let w=0;w<6;w++){h+='<tr>';for(let i=0;i<7;i++){const d=addD(st,w*7+i),k=ds(d);const c=[d.getMonth()!==f.getMonth()?'o':'',k===T?'t':'',k===U.sel?'s':'',i===6||hol(k)?'sun':i===5?'sat':''].join(' ');h+=`<td class="${c}"><span data-a="pick" data-d="${k}" title="${esc(hol(k))}">${d.getDate()}</span></td>`}h+='</tr>'}
-  h+='</table></div>';
+  h+='</table></div>';B.mini=h;
   const S=SET();
-  h+=`<h4>種類（背景色）</h4><div class="flt">${S.kinds.map(k=>`<label><input type="checkbox" data-ch="hidK" data-id="${k.id}" ${U.hidK.has(k.id)?'':'checked'}><i style="border-color:${kindCol(k)};background:${kindCol(k)}2e"></i>${esc(k.name)}${k.show&&!k.show.board?' <small class="hint">（ボードに出さない）</small>':''}</label>`).join('')}</div>`;
-  h+=`<label class="hint" style="display:block;margin-top:4px"><input type="checkbox" data-ch="allShow" ${U.allShow?'checked':''}> 「ボードに出さない」のイベントも見る</label>`;
-  h+=`<h4>確度（線の形）</h4><div class="lgd"><i></i>確定　<i class="adj"></i>調整中　<i class="tbd"></i>未定<br><i style="background-image:repeating-linear-gradient(135deg,#ccc 0 3px,transparent 3px 6px)"></i>日があいまい（上旬など）</div>`;
+  B.kinds=`<h4>種類（背景色）</h4><div class="flt">${S.kinds.map(k=>`<label><input type="checkbox" data-ch="hidK" data-id="${k.id}" ${U.hidK.has(k.id)?'':'checked'}><i style="border-color:${kindCol(k)};background:${kindCol(k)}2e"></i>${esc(k.name)}${k.show&&!k.show.board?' <small class="hint">（ボードに出さない）</small>':''}</label>`).join('')}</div>`
+    +`<label class="hint" style="display:block;margin-top:4px"><input type="checkbox" data-ch="allShow" ${U.allShow?'checked':''}> 「ボードに出さない」のイベントも見る</label>`;
+  B.conf=`<h4>確度（線の形）</h4><div class="lgd"><i></i>確定　<i class="adj"></i>調整中　<i class="tbd"></i>未定<br><i style="background-image:repeating-linear-gradient(135deg,#ccc 0 3px,transparent 3px 6px)"></i>日があいまい（上旬など）</div>`;
   const mk=ymOf(U.sel),mo=K.memos.get(mk);
-  h+=`<h4>${+mk.slice(5)}月のメモ</h4><textarea id="mmemo" data-ch="memo" data-m="${mk}" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:4px" placeholder="この月の申し送りなど" ${K.readonly?'disabled':''}>${esc(mo?mo.text:'')}</textarea>${mo&&mo.by?`<div class="hint">${esc(mo.by)}さん ${new Date(mo.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`:''}`;
-  h+=`<div class="hint" style="margin-top:14px">キー：D 日／W 週／M 月／Y 年／T 今日／← →<br>右クリック：イベントの詳細</div>`;
-  const a=$('aside');if(document.activeElement&&document.activeElement.id==='mmemo'&&a.contains(document.activeElement))return; a.innerHTML=h}
+  B.memo=`<h4>${+mk.slice(5)}月のメモ</h4><textarea id="mmemo" data-ch="memo" data-m="${mk}" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:4px" placeholder="この月の申し送りなど" ${K.readonly?'disabled':''}>${esc(mo?mo.text:'')}</textarea>${mo&&mo.by?`<div class="hint">${esc(mo.by)}さん ${new Date(mo.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`:''}`;
+  B.keys=`<div class="hint" style="margin-top:14px">キー：D 日／W 週／M 月／Y 年／T 今日／← →<br>右クリック：イベントの詳細</div>`;
+  const ed=!!U.sideEd,SD=sideGet();let out='';
+  SD.items.forEach((it,ix)=>{let body;
+    if(it.t==='links'){const L=it.links||[];
+      if(ed)body=`<input data-sd="title" data-id="${it.id}" value="${esc(it.title||'')}" placeholder="見出し（例：よく使うもの）">`
+        +L.map((l,k)=>`<div class="sdr"><input data-sd="lname" data-id="${it.id}" data-i="${k}" value="${esc(l.name||'')}" placeholder="名前" style="flex:.8"><input data-sd="lurl" data-id="${it.id}" data-i="${k}" value="${esc(l.url||'')}" placeholder="アドレス"><b data-a="sdLRm" data-id="${it.id}" data-i="${k}" title="外す">×</b></div>`).join('')
+        +`<div class="sdr"><input data-sdn="${it.id}" placeholder="名前" style="flex:.8"><input data-sdu="${it.id}" placeholder="アドレス（https://… や E:\\…）"></div><button class="btn sm" data-a="sdLAdd" data-id="${it.id}">リンクを足す</button>`;
+      else body=`<h4>${esc(it.title||'リンク')}</h4><div class="sdl">${L.length?L.map(l=>{const u=sideUrl(l.url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(l.url)}">🔗 ${esc(l.name||l.url)}</a>`:''}).join(''):'<div class="hint">まだありません（下の ✎ で足せます）</div>'}</div>`}
+    else if(it.t==='text'){body=(ed?`<input data-sd="title" data-id="${it.id}" value="${esc(it.title||'')}" placeholder="見出し（例：自分のメモ）">`:`<h4>${esc(it.title||'自分のメモ')}</h4>`)
+        +`<textarea data-sd="text" data-id="${it.id}" rows="4" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:4px" placeholder="自分だけのメモ（ほかの人には見えません）">${esc(it.text||'')}</textarea>`}
+    else body=B[it.t]||'';
+    if(!ed){if(!it.hide)out+=body;return}
+    const nm=it.t==='links'||it.t==='text'?(it.title||SIDE_NAME[it.t]):SIDE_NAME[it.t];
+    out+=`<div class="sdb ${it.hide?'hid':''}"><div class="sdt"><b title="${esc(nm)}">${esc(nm)}</b><button data-a="sdMv" data-id="${it.id}" data-n="-1" ${ix?'':'disabled'} title="上へ">↑</button><button data-a="sdMv" data-id="${it.id}" data-n="1" ${ix<SD.items.length-1?'':'disabled'} title="下へ">↓</button><button data-a="sdHide" data-id="${it.id}">${it.hide?'出す':'隠す'}</button>${it.t==='links'||it.t==='text'?`<button data-a="sdDel" data-id="${it.id}">消す</button>`:''}</div>${body}</div>`});
+  out+=ed?`<div class="sdf"><button class="btn sm" data-a="sdAdd" data-t="links">＋リンク集</button><button class="btn sm" data-a="sdAdd" data-t="text">＋自分のメモ</button><button class="btn sm" data-a="sdReset">初めの形に戻す</button><button class="btn sm pri" data-a="sdEdit">終わる</button></div>
+      <div class="hint" style="margin-top:6px">${K.pstore?`個人フォルダ「${esc(K.pname)}」に保存します。同じ個人フォルダを選んだPCでは、同じ形になります。`:'このPCに保存します。⚙ 設定で個人フォルダを選ぶと、そこにも保存します。'}<br>アドレスは https://… のほか、E:\\３SQAPP\\○○.html のようなファイルやフォルダも書けます。</div>`
+    :`<div class="sdf"><button class="btn sm" data-a="sdEdit" title="並べ替え・隠す・リンクを足す（自分だけ）">✎ 左の欄を変える</button></div>`;
+  const a=$('aside');const ae=document.activeElement;if(ae&&a.contains(ae)&&ae.matches('input:not([type=checkbox]),textarea,select'))return; a.innerHTML=out}
+/* ---- 左の欄の形（人ごと：個人フォルダ「訓練部ボード_左の欄.json」、なければこのPC） ---- */
+const SIDE_F='訓練部ボード_左の欄.json';
+const SIDE_NAME={mini:'小さなカレンダー',kinds:'種類（背景色）',conf:'確度（線の形）',memo:'月のメモ',keys:'キーの説明',links:'リンク',text:'自分のメモ'};
+const SIDE_DEF=()=>({items:['mini','kinds','conf','memo','keys'].map(t=>({id:t,t}))});
+function sideOk(o){return o&&Array.isArray(o.items)}
+function sideGet(){if(!U.side){const o=LS.get('side',null);U.side=sideOk(o)?o:SIDE_DEF()}const S=U.side;
+  S.items=S.items.filter(i=>i&&SIDE_NAME[i.t]&&(i.t==='links'||i.t==='text'||S.items.find(x=>x.t===i.t)===i));
+  for(const d of SIDE_DEF().items)if(!S.items.some(i=>i.t===d.t))S.items.push(d);return S}
+function sideSave(){const S=sideGet();S.updatedAt=Date.now();LS.set('side',S);
+  if(K.pstore)K.pstore.write(SIDE_F,JSON.stringify(S,null,1)).catch(e=>toast('左の欄を個人フォルダに保存できませんでした：'+(e.message||e),5000))}
+async function sideLoad(){if(!K.pstore)return;let o=null;try{const t=await K.pstore.read(SIDE_F);if(t)o=JSON.parse(t)}catch(_){}
+  if(sideOk(o)){U.side=o;LS.set('side',o);renderSide()}else if(LS.get('side',null))sideSave()}
+/* 書いたアドレスを開ける形に（E:\… → file:///E:/…、\\server\… → file://server/…） */
+function sideUrl(u){u=String(u||'').trim();if(!u||/^\s*(javascript|data|vbscript):/i.test(u))return'';
+  if(/^[A-Za-z]:[\\/]/.test(u))return'file:///'+u.replace(/\\/g,'/');if(/^\\\\/.test(u))return'file:'+u.replace(/\\/g,'/');
+  if(/^[a-z][a-z0-9+.-]*:/i.test(u))return u;if(/^[\w-]+(\.[\w-]+)+(\/|$|:)/.test(u))return'https://'+u;return u}
+function sideItem(id){return sideGet().items.find(i=>i.id===id)}
+function sideLAdd(id){const it=sideItem(id);const n=$(`aside [data-sdn="${id}"]`),u=$(`aside [data-sdu="${id}"]`);if(!it||!u)return;const url=u.value.trim();if(!url){toast('アドレスを書いてください');u.focus();return}
+  if(!sideUrl(url)){toast('このアドレスは使えません');return}(it.links=it.links||[]).push({name:(n&&n.value.trim())||url,url});sideSave();document.activeElement&&document.activeElement.blur();renderSide();const x=$(`aside [data-sdn="${id}"]`);if(x)x.focus()}
+document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.sd;if(!k)return;const it=sideItem(t.dataset.id);if(!it)return;
+  if(k==='title')it.title=t.value.trim();else if(k==='text')it.text=t.value;else if(k==='lname'||k==='lurl'){const L=(it.links||[])[+t.dataset.i];if(L)L[k==='lname'?'name':'url']=t.value.trim()}sideSave()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||!e.target.dataset)return;const id=e.target.dataset.sdu||e.target.dataset.sdn;if(!id)return;e.preventDefault();sideLAdd(id)});
+setTimeout(()=>Object.assign(ACT,{
+  sdEdit:()=>{document.activeElement&&document.activeElement.blur();U.sideEd=!U.sideEd;renderSide()},
+  sdMv:el=>{const S=sideGet(),i=S.items.findIndex(x=>x.id===el.dataset.id),j=i+(+el.dataset.n);if(i<0||j<0||j>=S.items.length)return;[S.items[i],S.items[j]]=[S.items[j],S.items[i]];sideSave();renderSide()},
+  sdHide:el=>{const it=sideItem(el.dataset.id);if(!it)return;it.hide=!it.hide;sideSave();renderSide()},
+  sdDel:el=>{const it=sideItem(el.dataset.id);if(!it)return;if(!confirm(`「${it.title||SIDE_NAME[it.t]}」を消しますか。`))return;const S=sideGet();S.items=S.items.filter(x=>x!==it);sideSave();renderSide()},
+  sdAdd:el=>{const t=el.dataset.t,S=sideGet();S.items.push(t==='links'?{id:'l'+K.rid(),t,title:'',links:[]}:{id:'x'+K.rid(),t,title:'',text:''});sideSave();renderSide()},
+  sdReset:()=>{if(!confirm('左の欄を初めの形に戻しますか。足したリンク集・自分のメモも消えます。'))return;U.side=SIDE_DEF();sideSave();renderSide()},
+  sdLAdd:el=>sideLAdd(el.dataset.id),
+  sdLRm:el=>{const it=sideItem(el.dataset.id);if(!it)return;(it.links||[]).splice(+el.dataset.i,1);sideSave();renderSide()}}),0);
 
 /* ---- 共同編集の状態 ---- */
 function renderChip(){renderBell();const c=$("#chip");if(!c)return;
@@ -933,7 +986,7 @@ async function connectDir(h,ask,setup){try{let p=await h.queryPermission({mode:'
   catch(e){console.warn(e);toast('共有フォルダを開けませんでした：'+(e.message||e),5000);return false}}
 /* 個人フォルダ：選ぶ・つなぐ・やめる */
 async function pdUse(h,ask){try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});if(p!=='granted')return false;
-    await K.usePersonal(h);await META.set('pdir',h);U._wkKeep=true;render();if($('#setm'))rSettings();return true}catch(e){toast('個人フォルダを開けませんでした：'+(e.message||e),5000);return false}}
+    await K.usePersonal(h);await META.set('pdir',h);await sideLoad();U._wkKeep=true;render();if($('#setm'))rSettings();return true}catch(e){toast('個人フォルダを開けませんでした：'+(e.message||e),5000);return false}}
 async function pdPick(){if(!window.showDirectoryPicker){toast('Chrome か Edge で開いてください');return}let h;try{h=await showDirectoryPicker({mode:'readwrite',id:'kbpersonal'})}catch(e){if(e.name!=='AbortError')toast(e.message);return}
   const sh=await META.get('dir');if(sh&&await h.isSameEntry(sh).catch(()=>false)){toast('共有フォルダとは別のフォルダを選んでください',5000);return}
   if(await KBE.readMark(h)){toast('そこは訓練部ボードの共有フォルダです。自分だけが開けるフォルダを選んでください',5000);return}
