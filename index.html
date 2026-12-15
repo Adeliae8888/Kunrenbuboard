@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.5</title>
+<title>訓練部ボード Ver.1.6</title>
 <style>
 input,select,textarea,button{font-size:calc(13px*var(--fs,1))}
 
@@ -42,7 +42,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .mrows{flex:1;display:flex;flex-direction:column;min-height:0}
 .mw{position:relative;flex:1;border-bottom:1px solid var(--line);min-height:80px}
 .mcells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr)}
-.mc{border-right:1px solid var(--line);position:relative;cursor:pointer;overflow:hidden}.mc:last-child{border-right:0}.mc.sat{background:var(--sat)}.mc.sun{background:var(--sun)}.mc.o{background:#fafafa}.mc.o .mdn{color:#9aa0a6}.mc.s{box-shadow:inset 0 0 0 2px #8ab4f8}
+.mc{border-right:1px solid var(--line);position:relative;cursor:pointer;overflow:hidden}.mc:last-child{border-right:0}.mc.sat{background:var(--sat)}.mc.sun{background:var(--sun)}.mc.o{background:#fafafa}.mc.o .mdn{color:#9aa0a6}.mc.t{box-shadow:inset 0 0 0 3px #f29900}.mc.t .mdn:after{content:'今日';margin-left:4px;font-size:calc(10px*var(--fs,1));font-weight:700;color:inherit}.mc.t .mdn{width:auto;padding:0 6px}
 .mc:hover{background-image:linear-gradient(rgba(0,0,0,.025),rgba(0,0,0,.025))}
 .mdn{display:inline-block;margin:3px 0 0 4px;font-size:calc(12px*var(--fs,1));min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:11px}.mc.t .mdn{background:var(--today);color:#fff}.mhol{font-size:calc(10px*var(--fs,1));color:#d93025;margin-left:3px}
 .mc .add{position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;border:0;background:#e8f0fe;color:#1967d2;display:none;font-size:calc(14px*var(--fs,1));line-height:18px;padding:0}.mc:hover .add{display:block}
@@ -58,7 +58,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 /* 週・日 */
 .wk{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
 .whead{display:grid;flex:none;border-bottom:1px solid var(--line)}.whead .g{border-right:1px solid var(--line)}
-.wdhd{text-align:center;padding:4px 2px;border-right:1px solid var(--line2);cursor:pointer;min-width:0}.wdhd:hover{background:#f8f9fa}.wdhd .w{font-size:calc(11px*var(--fs,1));color:var(--sub)}.wdhd .n{font-size:calc(22px*var(--fs,1));line-height:32px;width:36px;height:36px;margin:0 auto;border-radius:50%}.wdhd.t .n{background:var(--today);color:#fff}.wdhd.s{background:var(--sel)}.wdhd.sun .w{color:#d93025}.wdhd.sat .w{color:#1967d2}.wdhd .hl{font-size:calc(10px*var(--fs,1));color:#d93025;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdhd{text-align:center;padding:4px 2px;border-right:1px solid var(--line2);cursor:pointer;min-width:0}.wdhd:hover{background:#f8f9fa}.wdhd .w{font-size:calc(11px*var(--fs,1));color:var(--sub)}.wdhd .n{font-size:calc(22px*var(--fs,1));line-height:32px;width:36px;height:36px;margin:0 auto;border-radius:50%}.wdhd.t .n{background:var(--today);color:#fff}.wdhd.t{background:#fff4c2;box-shadow:inset 0 -4px 0 #f29900}.wdhd.t .w:after{content:'・今日';font-weight:700;color:#b06000}.wdhd.sun .w{color:#d93025}.wdhd.sat .w{color:#1967d2}.wdhd .hl{font-size:calc(10px*var(--fs,1));color:#d93025;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wdhd .wnote{margin:2px 2px 0;text-align:left}
 .wad{position:relative;flex:none;border-bottom:1px solid var(--line);min-height:26px}.wad .lbl{position:absolute;left:0;top:4px;width:56px;text-align:right;padding-right:6px;font-size:calc(10px*var(--fs,1));color:var(--sub)}
 .wad .cols{position:absolute;top:0;bottom:0;display:grid}.wad .cols div{border-right:1px solid var(--line2)}
@@ -66,7 +66,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .wg{display:grid;position:relative}
 .gut{position:relative;border-right:1px solid var(--line)}.gut div{position:absolute;right:6px;font-size:calc(10px*var(--fs,1));color:var(--sub);transform:translateY(-6px)}
 .wcol{position:relative;border-right:1px solid var(--line2);background-image:repeating-linear-gradient(to bottom,var(--line2) 0 1px,transparent 1px var(--hh));cursor:cell}.wcol.sat{background-color:#f6f9ff}.wcol.sun{background-color:#fff8f8}
-.nowl{position:absolute;left:0;right:0;height:2px;background:#ea4335;z-index:3;pointer-events:none}.nowl:before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ea4335}
+.wcol.t{background-color:#fffbe6!important}.dv .wcol.t{background-color:transparent!important}.pastov{position:absolute;left:0;right:0;top:0;background:rgba(60,64,67,.07);pointer-events:none;z-index:1}.nowl{position:absolute;left:0;right:0;height:3px;background:#ea4335;z-index:6;pointer-events:none}.nowl span{position:absolute;left:8px;top:-10px;background:#d93025;color:#fff;font-size:calc(11px*var(--fs,1));font-weight:700;line-height:1.5;padding:0 5px;border-radius:4px;white-space:nowrap}.dv .nowl{height:4px}.dv .nowl span{font-size:calc(13px*var(--fs,1));top:-12px}.nowl:before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ea4335}
 .tev{position:absolute;border:1.5px solid;border-left-width:4px;border-radius:4px;padding:1px 4px;font-size:calc(11.5px*var(--fs,1));line-height:1.25;overflow:hidden;cursor:pointer;user-select:none;z-index:2}
 .tev .t{font-size:calc(10.5px*var(--fs,1));color:#3c4043}.tev .rs{position:absolute;left:0;right:0;bottom:0;height:6px;cursor:ns-resize}
 .dv .wcol{background-image:repeating-linear-gradient(to bottom,var(--line2) 0 1px,transparent 1px var(--hh))}
@@ -74,7 +74,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 /* 年 */
 .yv{flex:1;overflow:auto;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 26px;align-content:start}
 .ym h3{margin:0 0 4px;font-size:calc(14px*var(--fs,1));cursor:pointer;font-weight:600}.ym h3:hover{color:var(--pri)}.ym table{border-collapse:collapse;width:100%;table-layout:fixed}.ym th{font-size:calc(10px*var(--fs,1));color:var(--sub);font-weight:400}.ym td{text-align:center;height:28px;padding:0;font-size:calc(11.5px*var(--fs,1));position:relative}
-.ym td span{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;cursor:pointer}.ym td span:hover{outline:2px solid #aecbfa}.ym td.o{visibility:hidden}.ym td.sun{color:#d93025}.ym td.sat{color:#1967d2}.ym td.t span{background:var(--today);color:#fff}.ym td.s span{box-shadow:0 0 0 2px #1a73e8}
+.ym td span{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;cursor:pointer}.ym td span:hover{outline:2px solid #aecbfa}.ym td.o{visibility:hidden}.ym td.sun{color:#d93025}.ym td.sat{color:#1967d2}.ym td.t span{background:var(--today);color:#fff}.ym td.t span{box-shadow:0 0 0 3px #f29900}
 .ym td b{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);display:flex;gap:1px}.ym td b i{width:4px;height:4px;border-radius:50%}
 .ym td.h1 span{background:#e8f0fe}.ym td.h2 span{background:#c6dafc}.ym td.h3 span{background:#8ab4f8}
 /* ポップアップ・詳細 */
@@ -191,7 +191,7 @@ fieldset.sf{border:0;padding:0;margin:0;min-width:0}fieldset.sf[disabled]{opacit
 .qck-bg{fill:#eef1f4}.qck-hand{stroke:#1a73e8;stroke-width:2}.qck-dot{fill:#1a73e8}.qck-knob{fill:#1a73e8}
 .qck-n{font-size:calc(15px*var(--fs,1));text-anchor:middle;dominant-baseline:central;fill:#202124;pointer-events:none}.qck-n.in{font-size:calc(12px*var(--fs,1));fill:#5f6368}.qck-n.on{fill:#fff}
 .qck-kb{display:flex;align-items:flex-end;justify-content:center;gap:8px;padding:20px 0}.qck-kb label{display:flex;flex-direction:column;font-size:calc(12px*var(--fs,1));color:#5f6368}.qck-kb input{width:70px;font-size:calc(28px*var(--fs,1));text-align:center}
-.bar.hte{padding-right:46px}.bar .te{position:absolute;right:4px;top:0;font-size:calc(10.5px*var(--fs,1));color:#5f6368}
+.bar.wrm,.bar.wr{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}.bar.wrm{height:auto!important}.bar.wr{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}.bar.hte{padding-right:46px}.bar .te{position:absolute;right:4px;top:0;font-size:calc(10.5px*var(--fs,1));color:#5f6368}
 .qfi.rd input,.qfi.rd select,.qfi.rd textarea,.qfi.rd .qper button,.qfi.rd .qwhen,.qfi.rd .pchip{color:#d93025!important;border-color:#d93025!important}
 .qf.ro input,.qf.ro select,.qf.ro textarea{background:#f8f9fa}
 
@@ -212,7 +212,7 @@ html.hc .mini .mh{font-weight:700}html.hc .mini th{color:#000;font-weight:700}ht
 /* 月 */
 html.hc .mv .wdh{background:#555;border-bottom:1px solid #333}html.hc .mv .wdh div{color:#fff;font-weight:700;font-size:calc(12px*var(--fs,1))}html.hc .mv .wdh div:nth-child(6){color:#bcd4ff!important}html.hc .mv .wdh div:nth-child(7){color:#ffb8b8!important}
 html.hc .mw{border-bottom-color:#999}html.hc .mdn{font-weight:700;color:#000}html.hc .mc.o{background:#ececec}html.hc .mc.o .mdn{color:#666}
-html.hc .mc.s{box-shadow:inset 0 0 0 3px #1a5fd0}html.hc .mhol{color:#c00;font-weight:700}html.hc .mmore{color:#000;font-weight:700}
+html.hc .mc.t{box-shadow:inset 0 0 0 4px #e37400}html.hc .mhol{color:#c00;font-weight:700}html.hc .mmore{color:#000;font-weight:700}
 /* 帯・箱 */
 html.hc .bar{font-weight:700;color:#000;border-width:2px}html.hc .bar .k,html.hc .tev .k{color:#000;font-weight:700}
 html.hc .bar .tm,html.hc .bar .nm,html.hc .tev .nm,html.hc .tev .t{color:#000;font-weight:700}
@@ -232,7 +232,7 @@ html.hc .fr>label:first-child,html.hc .fl{color:#000;font-weight:700}html.hc .me
 html.hc .chip.role.adm{border-color:#7a5200}html.hc .pchip{background:#d6e3fb;color:#0b3a8c;font-weight:700}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.5</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.6</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
 <span class="ttl" id="ttl"></span><span class="sp"></span>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
@@ -240,6 +240,7 @@ html.hc .chip.role.adm{border-color:#7a5200}html.hc .pchip{background:#d6e3fb;co
 <button class="btn pri" data-a="create" title="イベントを作る（C）">＋ 作る</button>
 <button class="btn" data-a="note" title="いま見ている日・週・月・年に付箋を貼る（ドラッグでどこにでも動かせます）">📌 付箋</button>
 <button class="btn bell" id="bell" data-a="bell" title="自分がまだ見ていない変更" style="display:none">🔔</button><span class="chip" id="chip"></span><span class="chip role" id="role" data-a="roleInfo" style="display:none"></span>
+<button class="btn" data-a="ssNow" title="スクリーンセーバー（席を離れるとき）。設定「共同編集・名前」で、待ち時間・画像・合言葉を決められます">🌙</button>
 <button class="btn" data-a="settings" title="設定（共同編集・種類・記入者・ScheduleBoard・データ）">⚙ 設定</button>
 </header>
 <div class="banner" id="banner" style="display:none"></div>
@@ -491,7 +492,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards,mar
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.5';
+const APP_VER='1.6';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -819,15 +820,18 @@ function renderChip(){renderBell();const c=$("#chip");if(!c)return;roleChip();
   c.className='chip ok';c.textContent=`共同編集：${K.store.name}・${P.length+1}人`;c.title=['自分：'+(K.name||'（名前なし）'),...P.map(p=>p.name+(p.app==='kunrenbusan'?'（訓練部さん）':'')+(p.editing?'・編集中':''))].join('\n')}
 
 /* ---- 月 ---- */
-function barHtml(o,a,b,ws,lane,top0,cls=''){const ev=o.ev,c=colOf(ev),u=unseen(ev);const i0=dayN(ws,a),n=dayN(a,b)+1;
+function barHtml(o,a,b,ws,lane,top0,cls='',sp=1){const ev=o.ev,c=colOf(ev),u=unseen(ev);const i0=dayN(ws,a),n=dayN(a,b)+1;
   const tt=o.sd>=a&&(o.timed||(!o.fz&&tmin(ev.time)!=null));const dot=o.timed;
-  const st=`left:calc(${i0/7*100}% + 2px);width:calc(${n/7*100}% - 4px);top:${top0+lane*LH()}px;--c:${c};${dot?'':`background:${c}${bgA(ev,false)};border-color:${c}`}`;
+  const st=`left:calc(${i0/7*100}% + 2px);width:calc(${n/7*100}% - 4px);top:${top0+lane*LH()}px;--c:${c};${dot?'':`background:${c}${bgA(ev,false)};border-color:${c}`}${sp>1?`;height:${barH(sp)}px;-webkit-line-clamp:${sp}`:''}`;
   const te=!dot&&!o.fz&&o.ed<=b&&tmin(ev.etime)!=null&&tmin(ev.time)!=null&&barEnd(ev);
-  const k=['bar',te?'hte':'',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
+  const k=['bar',sp>1?'wr':'',te?'hte':'',dot?'dot':'',ev.conf||'',o.fz?'fz':'',o.sd<a?'cl':'',o.ed>b?'cr':'',U.selKey===o.key?'sel':'',u?'un':'',cls].join(' ');
   return `<div class="${k}" style="${st}" data-key="${o.key}" title="${esc(tipTxt(o))}">${u?'<span class="unb">●</span>':''}${barInner(o,u,tt,te)}</div>`}
 function tipTxt(o){const ev=o.ev;return `【${kindName(ev.kind)}】${ev.title||''}${ev.names?'（'+ev.names+'）':''}\n${periodTxt(ev,o)}　${o.fz?'':timeTxt(ev)}　${CONF[ev.conf]||''}${writerOf(ev)?'・記入者：'+writerOf(ev):''}${ev.note?'\n'+ev.note.slice(0,200):''}`}
 /* 週の中で段を決める。items=[{a,b,...}]（a,b＝その週の中の日） */
-function packLanes(items){const ends=[];for(const it of items){let l=0;while(ends[l]!=null&&ends[l]>=it.a)l++;it.lane=l;ends[l]=it.b}return items}
+function packLanes(items){const ends=[];for(const it of items){const sp=it.span||1;let l=0;for(;;l++){let ok=true;for(let j=0;j<sp;j++)if(ends[l+j]!=null&&ends[l+j]>=it.a){ok=false;break}if(ok)break}it.lane=l;for(let j=0;j<sp;j++)ends[l+j]=it.b}return items}
+/* 文字が入りきらない帯は、2〜3段分の高さにして折り返す。els＝いったん並べた帯（1段の形） */
+const BAR_MAXL=4;const barH=sp=>(18+(sp-1)*20)*FS();
+function barSpans(els){return els.map(el=>{if(!el||el.scrollWidth<=el.clientWidth+1)return 1;el.classList.add('wrm');const lh=parseFloat(getComputedStyle(el).lineHeight)||15*FS();const n=Math.round(el.clientHeight/lh);el.classList.remove('wrm');return Math.max(2,Math.min(BAR_MAXL,n))})}
 function rMonth(m){const f=pd(ymOf(U.sel)+'-01'),st=monday(f),last=new Date(f.getFullYear(),f.getMonth()+1,0);const weeks=Math.ceil((dayN(ds(st),ds(last))+1)/7);const T=todayS();
   let h=`<div class="wdh">${WDM.map((w,i)=>`<div style="${i===6?'color:#d93025':i===5?'color:#1967d2':''}">${w}</div>`).join('')}</div><div class="mrows">`;
   for(let w=0;w<weeks;w++){h+=`<div class="mw" data-w="${w}"><div class="mcells">`;
@@ -839,16 +843,21 @@ function rMonth(m){const f=pd(ymOf(U.sel)+'-01'),st=monday(f),last=new Date(f.ge
   for(let w=0;w<weeks;w++){const ws=ds(addD(st,w*7)),we=addS(ws,6);
     const segs=[];
     all.forEach(o=>{if(o.ed<ws||o.sd>we)return;segs.push({o,a:o.sd<ws?ws:o.sd,b:o.ed>we?we:o.ed})});
+    {const mb=$$('.mbars',m)[w];mb.innerHTML=segs.map(s=>barHtml(s.o,s.a,s.b,ws,0,-999)).join('');const sp=barSpans([...mb.children]);segs.forEach((s,i)=>s.span=Math.min(sp[i],Math.max(1,maxL-1)))}
     packLanes(segs);
-    const cnt=Array(7).fill(0);segs.forEach(s=>{for(let i=dayN(ws,s.a);i<=dayN(ws,s.b);i++)cnt[i]++});
+    const cnt=Array(7).fill(0);segs.forEach(s=>{for(let i=dayN(ws,s.a);i<=dayN(ws,s.b);i++)cnt[i]+=s.span||1});
     const hidden=Array(7).fill(0);let bh='';
-    for(const s of segs){const i0=dayN(ws,s.a),i1=dayN(ws,s.b);let ok=s.lane<maxL-1;if(s.lane===maxL-1){ok=true;for(let i=i0;i<=i1;i++)if(cnt[i]>maxL)ok=false}
+    for(const s of segs){const i0=dayN(ws,s.a),i1=dayN(ws,s.b),last=s.lane+(s.span||1)-1;let ok=last<maxL-1;if(last===maxL-1){ok=true;for(let i=i0;i<=i1;i++)if(cnt[i]>maxL)ok=false}
       if(!ok){for(let i=i0;i<=i1;i++)hidden[i]++;continue}
-      bh+=barHtml(s.o,s.a,s.b,ws,s.lane,TOP0())}
+      bh+=barHtml(s.o,s.a,s.b,ws,s.lane,TOP0(),'',s.span||1)}
     hidden.forEach((n,i)=>{if(n)bh+=`<div class="mmore" style="left:calc(${i/7*100}% + 2px);width:calc(${100/7}% - 4px);top:${TOP0()+(maxL-1)*LH()}px;pointer-events:auto" data-a="more" data-d="${addS(ws,i)}">ほか${n}件</div>`});
     $$('.mbars',m)[w].innerHTML=bh}}
 
 /* ---- 週・日 ---- */
+function wadWrap(m){const segs=U._wadSegs||[];const els=$$('.wadin>.bar',m);if(!segs.length||els.length!==segs.length)return;const sp=barSpans(els);if(sp.every(x=>x===1))return;
+  segs.forEach((s,i)=>s.span=sp[i]);packLanes(segs);let lanes=0;
+  segs.forEach((s,i)=>{const el=els[i];el.style.top=(3+s.lane*LH())+'px';if(s.span>1){el.classList.add('wr');el.style.height=barH(s.span)+'px';el.style.webkitLineClamp=s.span}lanes=Math.max(lanes,s.lane+s.span)});
+  const wad=$('.wad',m);if(wad)wad.style.height=Math.max(26*FS(),lanes*LH()+6)+'px'}
 /* 同じ時間帯の箱を左右に並べる。短い予定も箱の高さ（文字2行分）を取るので、見た目の終わり ve で重なりを見る */
 function layoutTimed(list,minMin=0){list.forEach(o=>o.ve=Math.max(o.et,o.st+minMin));list.sort((a,b)=>a.st-b.st||b.ve-a.ve);let cl=[],cols=[],end=-1;const out=[];
   const flush=()=>{const n=cols.length;cl.forEach(x=>x.n=n);out.push(...cl);cl=[];cols=[]};
@@ -865,7 +874,7 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
   h+=`<div class="whead" style="grid-template-columns:${colTpl}"><div class="g"></div>${days.map(k=>{const d=pd(k),hl=hol(k),i=(d.getDay()+6)%7;
     return `<div class="wdhd ${k===T?'t':''} ${k===U.sel?'s':''} ${i===6||hl?'sun':i===5?'sat':''}" data-a="${isDay?'':'toDay'}" data-d="${k}"><div class="w">${WD[d.getDay()]}</div><div class="n">${d.getDate()}</div>${hl?`<div class="hl">${esc(hl)}</div>`:''}</div>`}).join('')}</div>`;
   /* 終日の段 */
-  const segs=packLanes(allday.map(o=>({o,a:o.sd<days[0]?days[0]:o.sd,b:o.ed>days[n-1]?days[n-1]:o.ed})));
+  const segs=packLanes(allday.map(o=>({o,a:o.sd<days[0]?days[0]:o.sd,b:o.ed>days[n-1]?days[n-1]:o.ed})));U._wadSegs=segs;
   const lanes=Math.max(0,...segs.map(s=>s.lane+1));
   h+=`<div class="wad" style="height:${Math.max(26*FS(),lanes*LH()+6)}px;display:grid;grid-template-columns:${colTpl}"><div class="lbl" style="position:static">終日</div><div style="position:relative;grid-column:2/-1" class="wadin" data-days="${days.join(',')}">`;
   h+=`<div class="cols" style="inset:0;grid-template-columns:repeat(${n},1fr)">${days.map(k=>`<div data-d="${k}"></div>`).join('')}</div>`;
@@ -876,16 +885,16 @@ function rWeek(m,isDay){const days=isDay?[U.sel]:Array.from({length:7},(_,i)=>ds
   /* 時間の格子 */
   h+=`<div class="wg" style="grid-template-columns:${colTpl};height:${24*hh}px"><div class="gut">${Array.from({length:23},(_,i)=>`<div style="top:${(i+1)*hh}px">${i+1}:00</div>`).join('')}</div>`;
   days.forEach((k,di)=>{const d=pd(k),i=(d.getDay()+6)%7;
-    h+=`<div class="wcol ${i===6||hol(k)?'sun':i===5?'sat':''}" data-d="${k}">`;
+    h+=`<div class="wcol ${i===6||hol(k)?'sun':i===5?'sat':''} ${k===T?'t':''}" data-d="${k}">`;
     if(isDay)for(let z=1;z<zones;z++)h+=`<div class="dzone" style="left:${z*ZW}px"></div>`;
     h+=per[di].map(o=>{const ev=o.ev,c=colOf(ev),u=unseen(ev);const top=o.st/60*hh,ht=Math.max(BOXMIN-2,(o.et-o.st)/60*hh-2);
       const pos=isDay?`left:${o.col*ZW+2}px;width:${ZW-6}px`:`left:calc(${o.col/o.n*100}% + 1px);width:calc(${100/o.n}% - 3px)`;
       return `<div class="tev ${ev.conf||''} ${U.selKey===o.key?'sel':''} ${u?'un':''}" style="top:${top}px;height:${ht}px;${pos};--c:${c};border-color:${c};background:${c}${bgA(ev,true)}" data-key="${o.key}" title="${esc(tipTxt(o))}"><div class="t${rdc(u,'time','etime','s','e')}">${u?'<span class="unb">●</span>':''}${mtxt(o.st)}〜${mtxt(o.et)}${ev.rr&&ev.rr.freq?' 🔁':''}</div><div>${barInner(o,u,false,false)}</div>${ht>60&&ev.note?`<div class="t${rdc(u,'note')}">${esc(ev.note.slice(0,80))}</div>`:''}<div class="rs"></div></div>`}).join('');
-    if(k===T){const now=new Date();h+=`<div class="nowl" style="top:${(now.getHours()*60+now.getMinutes())/60*hh}px"></div>`}
+    if(k===T&&isDay){const now=new Date();h+=`<div class="pastov" style="height:${(now.getHours()*60+now.getMinutes())/60*hh}px"></div><div class="nowl" style="top:${(now.getHours()*60+now.getMinutes())/60*hh}px"><span>いま ${p2(now.getHours())}:${p2(now.getMinutes())}</span></div>`}
     h+=`</div>`});
   h+=`</div></div></div>`;
   const prev=$('#wgw');const sx=prev?prev.scrollLeft:0,sy=prev?prev.scrollTop:null;
-  m.innerHTML=h;const g=$('#wgw');g.scrollTop=sy!=null&&U._wkKeep?sy:7*hh;g.scrollLeft=U._wkKeep?sx:0;U._wkKeep=false}
+  m.innerHTML=h;wadWrap(m);const g=$('#wgw');g.scrollTop=sy!=null&&U._wkKeep?sy:7*hh;g.scrollLeft=U._wkKeep?sx:0;U._wkKeep=false}
 
 /* ---- 年 ---- */
 function rYear(m){const y=pd(U.sel).getFullYear(),T=todayS();const all=occs(`${y}-01-01`,`${y}-12-31`);const cnt={},cols={};
@@ -1112,8 +1121,10 @@ async function rSettings(){const m=$('#setm');if(!m)return;const tb=U.stab,S=SET
   if(tb==='base'){const ai=K.mode==='folder'?await K.adminInfo().catch(()=>null):null;const dir=await META.get('dir');
     b+=nameField();
     b+=`<div class="fr"><label></label><button class="btn sm" data-a="wizOpen">🧭 はじめの設定をもう一度</button><span class="hint">共有フォルダ・名前・立場・個人フォルダを順番に決め直します。</span></div>`;
-    {const v=LS.get('fs',50);b+=`<h4>文字の大きさ（このPCだけ）</h4><div class="fr"><label>大きさ</label><input type="range" id="fsRange" min="0" max="100" step="5" value="${v}" style="width:260px"><b id="fsVal" style="min-width:48px;text-align:right">${v}%</b><button class="btn sm" data-a="fsReset">50%に戻す</button><span class="hint">50% がもとの大きさです（0% で半分、100% で1.5倍）。</span></div>`;
+    {const v=fsP();b+=`<h4>文字の大きさ（このPCだけ）</h4><div class="fr"><label>大きさ</label><input type="range" id="fsRange" min="50" max="300" step="10" value="${v}" style="width:300px"><b id="fsVal" style="min-width:220px">${fsTxt()}</b><button class="btn sm" data-a="fsReset">もとに戻す</button></div>
+      <div class="fr"><label></label><label style="width:auto"><input type="checkbox" id="fsAutoChk" ${fsAuto()?'checked':''}> 画面の大きさに合わせて自動で大きくする</label><span class="hint">大きな画面（4K など）ほど文字を大きくします（最大3倍）。上の % はそれにかける倍率です（100% がもと）。</span></div>`;
       b+=`<div class="fr"><label>見え方</label><label style="width:auto"><input type="checkbox" id="hcChk" ${HC()?'checked':''}> はっきり表示（ScheduleBoard に合わせて、黒い太字・濃い線・濃い色）</label><span class="hint">明るい画面で読みにくいときに。外すと前の淡い見た目になります。</span></div>`}
+    b+=`<h4>スクリーンセーバー（このPCだけ）</h4>${KSS.settingsHtml()}`;
     b+=`<h4>共同編集フォルダ</h4><div class="info">責任者が決めた共有フォルダ（目印「${KBE.MARK}」が入っているフォルダ）だけを選べます。上の階層のフォルダを選んでも、下の階層から目印のあるフォルダを自動で探します（Chrome・Edge）。訓練部さんも同じフォルダを選ぶと、イベントが行き来します。</div>`;
     b+=`<div class="fr"><label>いま</label><b>${K.mode==='folder'?'共有フォルダ「'+esc(K.store.name)+'」':K.mode==='cache'?'共有フォルダにつながっていません（最後に読んだ内容を表示中）':'このPCだけ（ブラウザの中）'}</b></div>`;
     b+=`<div class="fr"><label></label><button class="btn pri" data-a="pickDir">共有フォルダを選ぶ</button>${dir&&K.mode!=='folder'?`<button class="btn" data-a="reconnect">「${esc(dir.name)}」につなぐ</button>`:''}${K.mode!=='local'?`<button class="btn" data-a="useLocal">このPCだけで使う</button>`:''}</div>`;
@@ -1423,7 +1434,7 @@ document.addEventListener('dragover',e=>{if(e.target.closest('#det'))e.preventDe
 document.addEventListener('drop',e=>{if(!e.target.closest('#det'))return;e.preventDefault();addImages([...e.dataTransfer.files])});
 $('#lb').addEventListener('click',()=>$('#lb').style.display='none');
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{U._wkKeep=true;render()},150)});
-setInterval(()=>{if(U.view==='week'||U.view==='day'){const n=$('.nowl');if(n){const d=new Date();n.style.top=(d.getHours()*60+d.getMinutes())/60*HH()+'px'}}},60000);
+setInterval(()=>{if(U.view==='week'||U.view==='day'){const n=$('.nowl');if(n){const d=new Date();if(ds(d)!==n.closest('[data-d]')?.dataset.d){U._wkKeep=true;render();return}n.style.top=(d.getHours()*60+d.getMinutes())/60*HH()+'px';const pv=$('.pastov');if(pv)pv.style.height=n.style.top;const sp=$('span',n);if(sp)sp.textContent=`いま ${p2(d.getHours())}:${p2(d.getMinutes())}`}}},60000);
 setInterval(()=>sbSync(),5*60000);
 
 /* ---- 起動 ---- */
@@ -1435,14 +1446,151 @@ const K=KBE.create({app:'board',idb:'kunrenbuBoard',name:LS.get('name',''),
   onChange:why=>{if(why==='remote'){U._wkKeep=true;U.remoteAt=Date.now();if(!DR&&$('#pop').style.display!=='block')render();else renderChip();setOverlay();if(U.det){if(detBusy())U.detDirty=true;else rDetail()}if($('#setm')&&U.stab!=='base'){const j=JSON.stringify(K.settings);if(j!==U.setJ){U.setJ=j;setRedraw()}}}
     saveCache();sbSoon()},
   onPresence:()=>{renderChip();{const m=rmGet();if(m&&m.role==='helper'&&!K.role&&!K.admin&&!U.rmBusy){U.rmBusy=true;roleAuto(true).finally(()=>{U.rmBusy=false})}}{const sig=[...K.presence.values()].map(p=>p.editing||'').sort().join('|');if(sig!==U.edSig){U.edSig=sig;if(!DR&&$('#pop').style.display!=='block'){U._wkKeep=true;render()}if($('#setm')&&U.stab&&U.stab!=='base')rSettings()}}if(U.det){const t=U.det;const id=t.o&&t.o.ev.id;if(id){const w=$('#det .warn');const n=K.editingBy(id).length;if(!!w!==!!n)rDetail()}}}});
-/* 文字の大きさ：50% がもとの大きさ。0%＝0.5倍、100%＝1.5倍。このPCだけ */
-const fsScale=v=>0.5+(+v||0)/100;
-function fsApply(v){const f=fsScale(v);document.documentElement.style.setProperty('--fs',String(f));document.documentElement.style.setProperty('--hh',(44*f)+'px')}
-fsApply(LS.get('fs',50));document.documentElement.classList.toggle('hc',LS.get('hc',true)!==false);
-document.addEventListener('input',e=>{if(e.target.id!=='fsRange')return;const v=+e.target.value;fsApply(v);const o=$('#fsVal');if(o)o.textContent=v+'%'});
-document.addEventListener('change',e=>{if(e.target.id!=='hcChk')return;LS.set('hc',e.target.checked);document.documentElement.classList.toggle('hc',e.target.checked);U._wkKeep=true;render()});
-document.addEventListener('change',e=>{if(e.target.id!=='fsRange')return;LS.set('fs',+e.target.value);U._wkKeep=true;render()});
-setTimeout(()=>Object.assign(ACT,{fsReset:()=>{LS.set('fs',50);fsApply(50);U._wkKeep=true;render();rSettings()}}));
+/* 文字の大きさ（このPCだけ）：倍率 fsP（%、100＝もと）×「画面に合わせる」の自動の倍率。
+   自動＝ウィンドウの幅 1920・高さ 1000（CSS の px）を 1 として、大きい画面ほど大きく（1〜3倍）。前の版の LS fs（0〜100、50＝もと）は fsP＝50＋fs に読み替える */
+const fsP=()=>{let p=LS.get('fsP',null);if(p==null){const o=LS.get('fs',null);p=o==null?100:50+(+o||0)}return Math.max(50,Math.min(300,+p||100))};
+const fsAuto=()=>LS.get('fsAuto',true)!==false;
+const fsAutoF=()=>Math.max(1,Math.min(3,Math.min(innerWidth/1920,innerHeight/1000)));
+const fsScale=()=>Math.round((fsAuto()?fsAutoF():1)*fsP()/100*100)/100;
+function fsApply(){const f=fsScale();document.documentElement.style.setProperty('--fs',String(f));document.documentElement.style.setProperty('--hh',(44*f)+'px');const o=$('#fsVal');if(o)o.textContent=fsTxt()}
+const fsTxt=()=>`${fsP()}%${fsAuto()?`（画面に合わせて ×${(Math.round(fsAutoF()*100)/100).toFixed(2)}）`:''}＝×${fsScale().toFixed(2)}`;
+fsApply();document.documentElement.classList.toggle('hc',LS.get('hc',true)!==false);
+addEventListener('resize',()=>{if(fsAuto())fsApply()});
+document.addEventListener('input',e=>{if(e.target.id!=='fsRange')return;LS.set('fsP',+e.target.value);fsApply()});
+document.addEventListener('change',e=>{if(e.target.id==='hcChk'){LS.set('hc',e.target.checked);document.documentElement.classList.toggle('hc',e.target.checked);U._wkKeep=true;render()}
+  else if(e.target.id==='fsRange'){LS.set('fsP',+e.target.value);fsApply();U._wkKeep=true;render()}
+  else if(e.target.id==='fsAutoChk'){LS.set('fsAuto',e.target.checked);fsApply();U._wkKeep=true;render()}});
+setTimeout(()=>Object.assign(ACT,{fsReset:()=>{LS.set('fsP',100);LS.set('fsAuto',true);fsApply();U._wkKeep=true;render();rSettings()}}));
+/* ===== スクリーンセーバー KSS（ほかのアプリへそのまま移せるかたまり。このかたまりだけで動く） =====
+   使い方：KSS.init({
+     key:'kb',                         // 設定を分ける名前（アプリごと）。設定は localStorage「kss.<key>」にPCごと
+     images:async()=>[{name,load:async()=>Blob}],   // 映す画像（なければ時計だけ）
+     imagesHtml:()=>'',                // 設定の「画像」の欄（アプリが決める）
+     verify:async pw=>false,           // 自分の合言葉のほかに、戻れる合言葉（例：責任者の合言葉）
+     onStart(){}, onEnd(){}            // 始まった・終わったときにアプリがすること
+   })
+   KSS.settingsHtml() で設定の欄を出す（中の操作は KSS が受け持つ）。KSS.start() ですぐ始める。
+   ・マウス・キーを〇分さわらないと始まる。さわると戻る（合言葉ありなら合言葉の欄）。戻すときのクリックはアプリに渡さない。
+   ・時計は1分ごと、画像は切り替えのたびに少しずつ位置を変える（焼き付き防止）。
+   ・「PCを眠らせない」：ブラウザの Screen Wake Lock で、画面が消えたり Windows の画面ロック・スリープに入ったりしないよう頼む
+     （ページを開いて前に出している間だけ。会社の決まりで強制されるロックまで止められるかは、その決まりしだい）。
+   ・合言葉ありで映している間に読み直しても、また映した状態から始まる。 */
+const KSS=(()=>{
+  const D={on:true,min:10,sec:15,lock:false,pw:null,wake:true,src:'shared',dim:false};
+  let C={},key='app',active=false,last=Date.now(),wl=null,imgs=[],idx=0,T={},blk=0,urls=[],mx=null,asking=false;
+  const K_=()=>'kss.'+key;
+  const get=()=>{try{return{...D,...JSON.parse(localStorage.getItem(K_())||'{}')}}catch(_){return{...D}}};
+  const set=o=>{try{localStorage.setItem(K_(),JSON.stringify({...get(),...o}))}catch(_){}};
+  const e2=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  const q=s=>document.querySelector(s);
+  const WD='日月火水木金土';const p2=n=>String(n).padStart(2,'0');
+  function css(){if(q('#kss-css'))return;const st=document.createElement('style');st.id='kss-css';st.textContent=`
+#kss{position:fixed;inset:0;z-index:2147483000;background:#000;overflow:hidden;cursor:none;user-select:none}
+#kss.ask{cursor:default}
+#kss .kss-i{position:absolute;inset:0;background:#000 center/contain no-repeat;opacity:0;transition:opacity 1.6s,transform 14s linear}
+#kss .kss-i.on{opacity:1}
+#kss .kss-c{position:absolute;color:#fff;text-align:right;transition:left 3s,top 3s,opacity 1s;text-shadow:0 0 12px #000,0 0 4px #000;font-family:"Segoe UI","Yu Gothic UI",sans-serif;line-height:1.1;pointer-events:none}
+#kss .kss-c b{display:block;font-size:min(16vw,22vh);font-weight:300;letter-spacing:.02em}
+#kss .kss-c span{display:block;font-size:min(3.4vw,5vh);opacity:.85}
+#kss.dim .kss-i{filter:brightness(.55)}#kss.dim .kss-c{opacity:.7}
+#kss .kss-p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,20,20,.92);border:1px solid #555;border-radius:12px;padding:22px 26px;color:#fff;text-align:center;font-family:"Yu Gothic UI",sans-serif;min-width:320px}
+#kss .kss-p input{font-size:20px;padding:6px 10px;border-radius:6px;border:1px solid #888;width:220px;margin:12px 0 6px;text-align:center}
+#kss .kss-p button{font-size:15px;padding:6px 16px;border-radius:6px;border:0;margin:4px;cursor:pointer}
+#kss .kss-p .ng{color:#ff8a80;min-height:1.4em;font-size:13px}
+#kss .kss-p small{display:block;color:#aaa;margin-top:6px}
+#kss .kss-h{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);color:#777;font:13px "Yu Gothic UI",sans-serif;opacity:0;transition:opacity 1s}
+#kss.hint .kss-h{opacity:1}
+`;document.head.appendChild(st)}
+  /* ---- さわったかを見る ---- */
+  function onAct(e){
+    if(active){const inP=e.target&&e.target.closest&&e.target.closest('.kss-p');
+      if(inP)return;
+      if(e.type==='mousemove'){if(!mx){mx=[e.clientX,e.clientY];return}if(Math.hypot(e.clientX-mx[0],e.clientY-mx[1])<12)return}
+      e.preventDefault();e.stopPropagation();if(e.type!=='click')wakeUp();return}
+    if(Date.now()<blk&&/down|click|up/.test(e.type)){e.preventDefault();e.stopPropagation();return}
+    last=Date.now()}
+  function tick(){const s=get();if(!active&&s.on&&s.min>0&&Date.now()-last>=s.min*60000)start()}
+  /* ---- 画面を消さない（Screen Wake Lock） ---- */
+  async function wake(){const s=get();if(!s.wake||!('wakeLock' in navigator)){if(wl){try{await wl.release()}catch(_){}wl=null}return}
+    if(wl&&!wl.released)return;if(document.visibilityState!=='visible')return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(_){wl=null}}
+  const wakeOk=()=>!!(wl&&!wl.released);
+  /* ---- 始める・終わる ---- */
+  async function start(){if(active)return;active=true;asking=false;mx=null;const s=get();if(s.lock&&s.pw)localStorage.setItem(K_()+'.on','1');
+    const o=document.createElement('div');o.id='kss';if(s.dim)o.classList.add('dim');
+    o.innerHTML='<div class="kss-i"></div><div class="kss-i"></div><div class="kss-c"><b></b><span></span></div><div class="kss-h">マウスを動かすかキーを押すと戻ります</div>';
+    document.body.appendChild(o);clock();moveClock();T.c=setInterval(clock,1000);T.m=setInterval(moveClock,60000);
+    try{C.onStart&&C.onStart()}catch(e){console.warn(e)}
+    try{imgs=(C.images?await C.images():[])||[]}catch(_){imgs=[]}
+    for(let i=imgs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[imgs[i],imgs[j]]=[imgs[j],imgs[i]]}
+    idx=0;if(active&&imgs.length){await slide();T.s=setInterval(slide,Math.max(5,+s.sec||15)*1000)}}
+  function stop(){clearInterval(T.c);clearInterval(T.m);clearInterval(T.s);T={};q('#kss')?.remove();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];active=false;asking=false;localStorage.removeItem(K_()+'.on');
+    blk=Date.now()+500;last=Date.now();try{C.onEnd&&C.onEnd()}catch(e){console.warn(e)}}
+  function wakeUp(){const s=get();if(!(s.lock&&s.pw)){stop();return}if(asking){q('#kss .kss-p input')?.focus();return}
+    asking=true;const o=q('#kss');o.classList.add('ask');const p=document.createElement('div');p.className='kss-p';
+    p.innerHTML='<div>🔒 合言葉を入れると戻ります</div><input type="password" autocomplete="off"><div class="ng"></div><button class="ok" style="background:#1a73e8;color:#fff">戻る</button><button class="no">そのまま</button><small>忘れたときは、アプリの管理者の合言葉でも戻れます</small>';
+    o.appendChild(p);const inp=p.querySelector('input');inp.focus();
+    const back=()=>{p.remove();o.classList.remove('ask');asking=false;mx=null};
+    const ok=async()=>{const v=inp.value;if(!v)return;const s2=get();let good=s2.pw&&(await sha(s2.pw.salt+v))===s2.pw.hash;if(!good&&C.verify){try{good=await C.verify(v)}catch(_){}}
+      if(good)stop();else{p.querySelector('.ng').textContent='合言葉がちがいます';inp.value='';inp.focus()}};
+    p.querySelector('.ok').onclick=ok;p.querySelector('.no').onclick=back;
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)ok();else if(e.key==='Escape')back()});
+    clearTimeout(T.a);T.a=setTimeout(()=>{if(asking&&!inp.value)back()},30000)}
+  function clock(){const c=q('#kss .kss-c');if(!c)return;const d=new Date();c.querySelector('b').textContent=`${d.getHours()}:${p2(d.getMinutes())}`;c.querySelector('span').textContent=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`}
+  function moveClock(){const c=q('#kss .kss-c');if(!c)return;const W=innerWidth,H=innerHeight,w=c.offsetWidth||W*.4,h=c.offsetHeight||H*.3;
+    c.style.left=Math.round(Math.random()*Math.max(0,W-w-40)+20)+'px';c.style.top=Math.round(Math.random()*Math.max(0,H-h-40)+20)+'px'}
+  async function slide(){const o=q('#kss');if(!o||!imgs.length)return;const L=o.querySelectorAll('.kss-i');const cur=[...L].find(x=>x.classList.contains('on')),nx=cur===L[0]?L[1]:L[0];
+    for(let n=0;n<imgs.length;n++){const it=imgs[idx++%imgs.length];try{const b=await it.load();if(!b)continue;const u=URL.createObjectURL(b);urls.push(u);
+        await new Promise(r=>{const im=new Image();im.onload=im.onerror=r;im.src=u});
+        nx.style.transition='none';nx.style.transform=`translate(${rnd(14)}px,${rnd(14)}px) scale(1.02)`;nx.style.backgroundImage=`url("${u}")`;void nx.offsetWidth;nx.style.transition='';
+        nx.classList.add('on');if(cur)cur.classList.remove('on');requestAnimationFrame(()=>{nx.style.transform=`translate(${rnd(14)}px,${rnd(14)}px) scale(1.05)`});
+        while(urls.length>3)URL.revokeObjectURL(urls.shift());return}catch(_){}}}
+  const rnd=n=>Math.round((Math.random()*2-1)*n);
+  /* ---- 設定の欄 ---- */
+  function settingsHtml(){const s=get();const has=!!s.pw;
+    return `<div class="kss-set">
+    <div class="fr"><label>始まる</label><label style="width:auto"><input type="checkbox" data-kss="on" ${s.on?'checked':''}> さわらずに</label><input type="number" data-kss="min" min="1" max="240" value="${s.min}" style="width:70px"> 分たったら始める<button class="btn sm" data-kss-a="now">いま始める</button></div>
+    <div class="fr"><label>画像</label>${C.imagesHtml?C.imagesHtml():''}<span class="hint">画像がなければ時計だけ映します。</span></div>
+    <div class="fr"><label>切り替え</label><input type="number" data-kss="sec" min="5" max="600" value="${s.sec}" style="width:70px"> 秒ごとに次の画像<label style="width:auto;margin-left:12px"><input type="checkbox" data-kss="dim" ${s.dim?'checked':''}> 暗めに映す</label></div>
+    <div class="fr"><label>合言葉</label><label style="width:auto"><input type="checkbox" data-kss="lock" ${s.lock?'checked':''}> 戻るときに合言葉を聞く</label><span class="hint">${has?'合言葉：決まっています':'合言葉：まだ決まっていません'}</span></div>
+    <div class="fr"><label></label><input type="password" id="kssPw1" placeholder="${has?'新しい合言葉':'合言葉（4文字以上）'}" style="width:150px"><input type="password" id="kssPw2" placeholder="もう一度" style="width:150px"><button class="btn sm" data-kss-a="pw">${has?'変える':'決める'}</button>${has?'<button class="btn sm" data-kss-a="pwdel">消す</button>':''}</div>
+    <div class="fr"><label>PCを眠らせない</label><label style="width:auto"><input type="checkbox" data-kss="wake" ${s.wake?'checked':''}> このページを開いている間は、画面を消さず、Windows の画面ロック・スリープに入らないよう頼む</label><span class="hint">${'wakeLock' in navigator?(wakeOk()?'いま：効いています':'いま：効いていません（ページが前に出ていないときなど）'):'このブラウザは対応していません'}</span></div>
+    <div class="hint" style="margin-left:86px">合言葉は「目隠し」です。読み直すとまた映した状態から始まりますが、本当の鍵ではありません。会社の決まりで強制される画面ロック・サインアウトまで止められるかは、その決まりしだいです。</div></div>`}
+  async function onSet(e){const t=e.target;const k=t.dataset&&t.dataset.kss;if(!k)return;
+    if(k==='on'||k==='lock'||k==='wake'||k==='dim'){if(k==='lock'&&t.checked&&!get().pw){t.checked=false;alert('先に合言葉を決めてください');return}set({[k]:t.checked});if(k==='wake')wake()}
+    else if(k==='min')set({min:Math.max(1,Math.min(240,+t.value||10))});else if(k==='sec')set({sec:Math.max(5,Math.min(600,+t.value||15))});C.onSettings&&C.onSettings()}
+  async function onBtn(e){const b=e.target.closest&&e.target.closest('[data-kss-a]');if(!b)return;e.preventDefault();const a=b.dataset.kssA;
+    if(a==='now'){setTimeout(start,200);return}
+    if(a==='pw'){const v=q('#kssPw1')?.value||'',v2=q('#kssPw2')?.value||'';if(v.length<4){alert('合言葉は4文字以上にしてください');return}if(v!==v2){alert('合言葉が2回で同じになっていません');return}
+      const salt=Math.random().toString(36).slice(2);set({pw:{salt,hash:await sha(salt+v)},lock:true});C.onSettings&&C.onSettings();return}
+    if(a==='pwdel'){if(!confirm('合言葉を消しますか（戻るときに合言葉を聞かなくなります）'))return;set({pw:null,lock:false});C.onSettings&&C.onSettings()}}
+  function init(c){C=c||{};key=C.key||'app';css();
+    ['mousemove','mousedown','mouseup','pointerdown','pointerup','click','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,onAct,{capture:true,passive:false}));
+    setInterval(tick,5000);wake();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+    document.addEventListener('change',onSet);document.addEventListener('click',onBtn);
+    const s=get();if(localStorage.getItem(K_()+'.on')==='1'&&s.lock&&s.pw)setTimeout(start,300)}
+  return{init,start,stop,get,set,settingsHtml,isActive:()=>active,wakeOk}})();
+
+/* ---- 訓練部ボードとスクリーンセーバーのつなぎ ----
+   画像：共有フォルダの「スクリーンセーバー」フォルダ（だれでも画像を入れられる）か、このPCで選んだフォルダ。
+   始まったら「編集中」の印を外し、戻ったら開いたままの予定・設定のタブに付け直す。責任者の合言葉でも戻れる。 */
+const SS_DIR='スクリーンセーバー',SS_IMG=/\.(png|jpe?g|gif|webp|bmp)$/i;
+async function ssImages(){const s=KSS.get(),out=[];
+  if(s.src==='pc'){const h=await META.get('ssdir');if(h){try{if(await h.queryPermission({mode:'read'})==='granted')for await(const[n,fh]of h.entries())if(fh.kind==='file'&&SS_IMG.test(n))out.push({name:n,load:()=>fh.getFile()})}catch(_){}}}
+  else if(K.mode==='folder'){try{for(const n of(await K.store.list(SS_DIR)).filter(n=>SS_IMG.test(n)))out.push({name:n,load:()=>K.store.readBlob(SS_DIR+'/'+n)})}catch(_){}}
+  return out}
+KSS.init({key:'kb',images:ssImages,
+  imagesHtml:()=>{const s=KSS.get();return `<select data-s="ssSrc"><option value="shared" ${s.src!=='pc'?'selected':''}>共有フォルダの「${SS_DIR}」フォルダ</option><option value="pc" ${s.src==='pc'?'selected':''}>このPCで選んだフォルダ</option></select>${s.src==='pc'?`<button class="btn sm" data-a="ssPick">フォルダを選ぶ</button><span class="hint" id="ssDirName"></span>`:`<button class="btn sm" data-a="ssMk">フォルダを作る</button>`}`},
+  verify:async pw=>{if(K.mode!=='folder')return false;try{const a=await K.adminInfo();return !!(a&&a.hash&&(await KBE.sha(a.salt+pw))===a.hash)}catch(_){return false}},
+  onStart:()=>{hidePop();U.ssEd=K.editing||'';if(K.mode==='folder'&&U.ssEd)K.setEditing('')},
+  onEnd:()=>{const e=U.ssEd;U.ssEd='';if(K.mode!=='folder'||!e)return;
+    if(String(e).startsWith('set:')){if($('#setm'))rSettings();return}
+    if(U.det&&U.det.o&&U.det.o.ev.id===e){if(K.beatNow)K.beatNow().then(()=>{if(!lockOf(U.det?.o?.ev)){K.setEditing(e)}rDetail()})}},
+  onSettings:()=>{if($('#setm')&&U.stab==='base')rSettings()}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.s==='ssSrc'){KSS.set({src:e.target.value});if($('#setm'))rSettings()}});
+setTimeout(()=>Object.assign(ACT,{ssNow:()=>setTimeout(()=>KSS.start(),200),
+  ssPick:async()=>{if(!window.showDirectoryPicker){toast('Chrome か Edge で開いてください');return}try{const h=await showDirectoryPicker({mode:'read',id:'kbss'});await META.set('ssdir',h);toast(`「${h.name}」の画像を映します`);rSettings()}catch(e){if(e.name!=='AbortError')toast(e.message)}},
+  ssMk:async()=>{if(K.mode!=='folder'){toast('共有フォルダにつないでいるときに使えます');return}try{await K.store.write(SS_DIR+'/はじめにお読みください.txt','このフォルダに入れた画像（png・jpg・gif・webp）を、スクリーンセーバーで順番に映します。\r\n');toast(`共有フォルダに「${SS_DIR}」フォルダを作りました。ここに画像を入れてください`,5000)}catch(e){toast('作れませんでした：'+(e.message||e))}}}),0);
 (async function boot(){
   const h=await META.get('dir');
   if(h){let p='prompt';try{p=await h.queryPermission({mode:'readwrite'})}catch(_){}
