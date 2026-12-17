@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>訓練部ボード Ver.1.6</title>
+<title>訓練部ボード Ver.1.7</title>
 <style>
 input,select,textarea,button{font-size:calc(13px*var(--fs,1))}
 
@@ -11,18 +11,18 @@ button{font:inherit;cursor:pointer}input,select,textarea{font:inherit}
 .ib{border:0;background:none;width:32px;height:32px;border-radius:50%;font-size:calc(16px*var(--fs,1));color:#3c4043}.ib:hover{background:#f1f3f4}
 header{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
 header h1{font-size:calc(18px*var(--fs,1));font-weight:600;margin:0 14px 0 4px;white-space:nowrap}header h1 small{font-size:calc(11px*var(--fs,1));color:var(--sub);font-weight:400;margin-left:6px}
-header .ttl{font-size:calc(20px*var(--fs,1));font-weight:500;margin:0 8px;white-space:nowrap}.sp{flex:1}
+header .ttl{font-size:calc(20px*var(--fs,1));font-weight:500;margin:0 8px;white-space:nowrap}.sp{flex:1}.mpol{flex:4 1 240px;min-width:170px;display:flex;align-items:stretch;gap:6px;position:relative;align-self:stretch}.mpol label{flex:none;align-self:center;font-weight:700;font-size:calc(13px*var(--fs,1));color:#7a4f01;background:#fff3c4;border:1px solid #e2c044;border-radius:6px;padding:4px 8px;white-space:nowrap}.mpol textarea{flex:1;min-height:calc(30px*var(--fs,1));height:var(--polH,calc(44px*var(--fs,1)));resize:none;border:1.5px solid #e2c044;border-radius:6px;padding:3px 8px;font-size:calc(14px*var(--fs,1));font-weight:700;line-height:1.35;background:#fffdf3;color:#000;font-family:inherit}.mpol textarea:focus{outline:2px solid #1a73e8}.mpol small{display:none}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.seg button{border:0;background:#fff;padding:5px 12px;border-right:1px solid var(--line)}.seg button:last-child{border-right:0}.seg button.on{background:#e8f0fe;color:#174ea6;font-weight:600}
 .srch{position:relative}.srch input{border:1px solid var(--line);border-radius:18px;padding:5px 12px 5px 28px;width:190px;background:#f1f3f4}.srch:before{content:'🔍';position:absolute;left:9px;top:5px;font-size:calc(12px*var(--fs,1));opacity:.6}
 .srch .res{position:absolute;top:32px;right:0;width:380px;max-height:60vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:80}
 .srch .res div{padding:6px 10px;border-bottom:1px solid var(--line2);cursor:pointer}.srch .res div:hover{background:#f1f3f4}.srch .res small{color:var(--sub)}
 .chip{border:1px solid var(--line);border-radius:16px;padding:4px 10px;background:#fff;font-size:calc(12px*var(--fs,1));white-space:nowrap}.chip.ok{border-color:#a8dab5;background:#e6f4ea;color:#137333}.chip.err{border-color:#f6aea9;background:#fce8e6;color:#c5221f}.chip.wait{border-color:#fdd663;background:#fef7e0;color:#8a5a00}
-.wrap{flex:1;display:flex;min-height:0}
+.wrap{flex:1;display:flex;min-height:0}.spl{flex:none;width:6px;margin-left:-3px;margin-right:-3px;cursor:col-resize;position:relative;z-index:20;background:transparent}.spl:hover,.spl.on{background:rgba(26,115,232,.35)}.spl.h{width:auto;height:6px;margin:-3px 0;cursor:row-resize}body.rsz,body.rsz *{cursor:col-resize!important;user-select:none!important}body.rsz.h,body.rsz.h *{cursor:row-resize!important}
 .lkm{background:#333;color:#fff;border-radius:3px;padding:0 3px;margin-right:3px;font-size:calc(10px*var(--fs,1));font-weight:700}
 .chip.role{cursor:pointer;font-weight:700}.chip.role.adm{background:#fff3c4;border-color:#c99a06;color:#5b3c00}.chip.role.mem{background:#eef2f6;border-color:#8a96a3;color:#1f2937}
 table.perm{border-collapse:collapse;width:100%;margin:6px 0}table.perm th,table.perm td{border:1px solid var(--line);padding:4px 8px;font-size:calc(12px*var(--fs,1))}table.perm th{background:#e8e8e8}table.perm td.c,table.perm th.c{text-align:center;width:90px}
 table.perm td.y{color:#137333;font-weight:700;font-size:calc(15px*var(--fs,1))}table.perm td.n{color:#b00;font-weight:700;font-size:calc(15px*var(--fs,1))}table.perm th:first-child{text-align:left}table.perm .me{background:#fff8d6}table.perm tr.g td{background:#f3f4f6;font-weight:700}#wiz .box{width:min(640px,96vw)}.wzbar{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.wzbar span{padding:3px 10px;border-radius:12px;background:#eee;color:#555;font-size:calc(12px*var(--fs,1));font-weight:700}.wzbar span.on{background:#1a56c4;color:#fff}.wzbar span.done{background:#e6f4ea;color:#137333}.wzrs{display:flex;gap:8px;margin:10px 0}.wzr{flex:1;border:2px solid var(--line);border-radius:8px;padding:8px;cursor:pointer}.wzr.on{border-color:#1a56c4;background:#eef3fd}.wzr small{color:#555}table.perm td.p{color:#b06000;font-weight:700;font-size:calc(15px*var(--fs,1))}.chip.role.hlp{background:#e6f0ff;border-color:#1a56c4;color:#123a8a}.chip.role.req{outline:2px solid #d93025}
-aside{width:236px;flex:none;border-right:1px solid var(--line);padding:10px 12px;overflow:auto;background:var(--side)}
+aside{width:var(--sideW,236px);flex:none;border-right:1px solid var(--line);padding:10px 12px;overflow:auto;background:var(--side)}
 aside h4{margin:14px 0 6px;font-size:calc(12px*var(--fs,1));color:#3c4043}
 aside .sdl a{display:block;padding:3px 5px;border-radius:4px;color:#1a73e8;text-decoration:none;font-size:calc(13px*var(--fs,1));word-break:break-all}aside .sdl a:hover{background:#e8f0fe}
 aside .sdb{border:1px dashed #b8bec6;border-radius:6px;padding:4px 6px;margin:8px 0;background:#fff}aside .sdb.hid{opacity:.55}aside .sdb.hid>*:not(.sdt){display:none}
@@ -109,7 +109,7 @@ table.st{border-collapse:collapse;width:100%}table.st th,table.st td{border:1px 
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:9px 16px;border-radius:6px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none;max-width:80vw}
 .banner{background:#fef7e0;border-bottom:1px solid #fdd663;padding:6px 14px;display:flex;gap:10px;align-items:center;flex:none}
 .hint{font-size:calc(11px*var(--fs,1));color:var(--sub)}
-@media (max-width:900px){aside{display:none}header .ttl{font-size:calc(16px*var(--fs,1))}.srch input{width:120px}}
+@media (max-width:900px){aside,#splV{display:none}header .ttl{font-size:calc(16px*var(--fs,1))}.srch input{width:120px}}
 .pbox{display:flex;flex-wrap:wrap;gap:4px;align-items:center;border:1px solid var(--line);border-radius:5px;padding:3px 5px;min-height:32px}
 .pchip{background:#e8f0fe;color:#174ea6;border-radius:12px;padding:1px 8px;font-size:calc(12px*var(--fs,1));white-space:nowrap}.pchip b{margin-left:4px;cursor:pointer;color:#5f6368}
 .pres{display:none;position:absolute;left:0;top:26px;width:300px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.15);z-index:10}.pres div{padding:5px 9px;cursor:pointer}.pres div:hover,.pres div.on{background:#f1f3f4}
@@ -232,9 +232,9 @@ html.hc .fr>label:first-child,html.hc .fl{color:#000;font-weight:700}html.hc .me
 html.hc .chip.role.adm{border-color:#7a5200}html.hc .pchip{background:#d6e3fb;color:#0b3a8c;font-weight:700}
 </style></head><body>
 <header>
-<h1>📋 訓練部ボード<small>Ver.1.6</small></h1>
+<h1>📋 訓練部ボード<small>Ver.1.7</small></h1>
 <button class="btn" data-a="today">今日</button><button class="ib" data-a="prev" title="前へ（←）">‹</button><button class="ib" data-a="next" title="次へ（→）">›</button>
-<span class="ttl" id="ttl"></span><span class="sp"></span>
+<span class="ttl" id="ttl"></span><div class="mpol" id="mpolW"><label for="mpol" id="mpolL">月の方針</label><textarea id="mpol" data-ch="memo" rows="1" placeholder="この月の方針・申し送り（みんなに見えます）"></textarea><small id="mpolBy"></small></div>
 <div class="srch"><input id="q" placeholder="イベントを探す" autocomplete="off"><div class="res" id="qres" style="display:none"></div></div>
 <div class="seg" id="vseg"></div>
 <button class="btn pri" data-a="create" title="イベントを作る（C）">＋ 作る</button>
@@ -243,8 +243,9 @@ html.hc .chip.role.adm{border-color:#7a5200}html.hc .pchip{background:#d6e3fb;co
 <button class="btn" data-a="ssNow" title="スクリーンセーバー（席を離れるとき）。設定「共同編集・名前」で、待ち時間・画像・合言葉を決められます">🌙</button>
 <button class="btn" data-a="settings" title="設定（共同編集・種類・記入者・ScheduleBoard・データ）">⚙ 設定</button>
 </header>
+<div class="spl h" id="splH" title="ドラッグで上の欄（月の方針）の高さを変える（ダブルクリックで元に戻す）"></div>
 <div class="banner" id="banner" style="display:none"></div>
-<div class="wrap"><aside></aside><main><div class="vw" id="view"></div><div id="nlay"></div></main></div>
+<div class="wrap"><aside></aside><div class="spl" id="splV" title="ドラッグで左の欄の幅を変える（ダブルクリックで元に戻す）"></div><main><div class="vw" id="view"></div><div id="nlay"></div></main></div>
 <div id="pop"></div><div id="det"></div><div id="lb"><img alt=""></div><div id="toast"></div>
 <script>
 /* ===== 訓練部ボード 共有エンジン（訓練部ボード・訓練部さん で同じものを使う） =====
@@ -492,7 +493,7 @@ return{create,idbStore,folderStore,sha,rid,MARK,readMark,isLegacy,findBoards,mar
 })();
 
 /* ===== 訓練部ボード 本体（1）共通の道具・データ・繰り返しの展開 ===== */
-const APP_VER='1.6';
+const APP_VER='1.7';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const p2=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
@@ -646,13 +647,16 @@ function render(){const s=U.sel,d=pd(s);seenSync();
   $('#vseg').innerHTML=['day','week','month','year'].map(v=>`<button data-a="view" data-v="${v}" class="${U.view===v?'on':''}">${VNAME[v]}</button>`).join('');
   let t='';if(U.view==='year')t=`${d.getFullYear()}年`;else if(U.view==='month')t=`${d.getFullYear()}年${d.getMonth()+1}月`;else if(U.view==='day')t=`${d.getFullYear()}年${mdw(s)}`;
   else{const a=monday(d),b=addD(a,6);t=a.getMonth()===b.getMonth()?`${a.getFullYear()}年${a.getMonth()+1}月${a.getDate()}日 – ${b.getDate()}日`:`${a.getFullYear()}年${a.getMonth()+1}月${a.getDate()}日 – ${a.getFullYear()!==b.getFullYear()?b.getFullYear()+'年':''}${b.getMonth()+1}月${b.getDate()}日`}
-  $('#ttl').textContent=t;
+  $('#ttl').textContent=t;mpolR();
   renderSide();
   const m=$('#view');m.className='vw '+U.view+' '+({month:'mv',day:'dv',week:'wv',year:'yvw'}[U.view]);
   if(U.view==='month')rMonth(m);else if(U.view==='year')rYear(m);else rWeek(m,U.view==='day');
   rNotes();renderChip()}
 
 /* ---- 左：小さなカレンダー・絞り込み・凡例・月のメモ ---- */
+function mpolR(){const ta=$('#mpol');if(!ta)return;const mk=ymOf(U.sel),mo=K.memos.get(mk);$('#mpolL').textContent=`${+mk.slice(5)}月の方針`;ta.disabled=!!K.readonly;
+  if(document.activeElement!==ta||ta.dataset.m!==mk){ta.dataset.m=mk;ta.value=mo?mo.text:''}
+  ta.title=mo&&mo.by&&mo.text?`最後に書いた人：${mo.by}さん ${new Date(mo.updatedAt).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'この月の方針・申し送り（みんなに見えます）'}
 function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=monday(f),T=todayS();const B={};
   let h=`<div class="mini"><div class="mh"><button data-a="miniM" data-n="-1">‹</button><span>${f.getFullYear()}年${f.getMonth()+1}月</span><button data-a="miniM" data-n="1">›</button></div><table><tr>${WDM.map(w=>`<th>${w}</th>`).join('')}</tr>`;
   for(let w=0;w<6;w++){h+='<tr>';for(let i=0;i<7;i++){const d=addD(st,w*7+i),k=ds(d);const c=[d.getMonth()!==f.getMonth()?'o':'',k===T?'t':'',k===U.sel?'s':'',i===6||hol(k)?'sun':i===5?'sat':''].join(' ');h+=`<td class="${c}"><span data-a="pick" data-d="${k}" title="${esc(hol(k))}">${d.getDate()}</span></td>`}h+='</tr>'}
@@ -685,12 +689,12 @@ function renderSide(){const mm=U.miniM||ymOf(U.sel);const f=pd(mm+'-01'),st=mond
 /* ---- 左の欄の形（人ごと：個人フォルダ「訓練部ボード_左の欄.json」、なければこのPC） ---- */
 const SIDE_F='訓練部ボード_左の欄.json';
 const SIDE_NAME={mini:'小さなカレンダー',kinds:'種類（背景色）',conf:'確度（線の形）',memo:'月のメモ',keys:'キーの説明',links:'リンク',text:'自分のメモ'};
-const SIDE_DEF=()=>({items:['mini','kinds','conf','memo','keys'].map(t=>({id:t,t}))});
+const SIDE_DEF=()=>({items:['mini','kinds','conf','keys'].map(t=>({id:t,t}))});
 function sideOk(o){return o&&Array.isArray(o.items)}
 function sideGet(){if(!U.side){const o=LS.get('side',null);if(sideOk(o))U.side=o;else U.sideAuto=true}
   if(U.sideAuto){const d=(K.settings||{}).sideDef,key=sideOk(d)?(d.updatedAt||1):0;if(!U.side||key!==U.sideAutoKey){U.side=JSON.parse(JSON.stringify(key?d:SIDE_DEF()));U.sideAutoKey=key}}
   const S=U.side;
-  S.items=S.items.filter(i=>i&&SIDE_NAME[i.t]&&(i.t==='links'||i.t==='text'||S.items.find(x=>x.t===i.t)===i));
+  S.items=S.items.filter(i=>i&&i.t!=='memo'&&SIDE_NAME[i.t]&&(i.t==='links'||i.t==='text'||S.items.find(x=>x.t===i.t)===i));
   for(const d of SIDE_DEF().items)if(!S.items.some(i=>i.t===d.t))S.items.push(d);return S}
 function sideSave(){const S=sideGet();U.sideAuto=false;S.updatedAt=Date.now();LS.set('side',S);
   if(K.pstore)K.pstore.write(SIDE_F,JSON.stringify(S,null,1)).catch(e=>toast('左の欄を個人フォルダに保存できませんでした：'+(e.message||e),5000))}
@@ -739,7 +743,7 @@ function permTable(){const who=K.mode!=='folder'||K.admin?'c':K.role==='helper'?
   const row=(t,m,h,c)=>`<tr><td>${t}</td>${cell(m,'m')}${cell(h,'h')}${cell(c,'c')}</tr>`,all=t=>row(t,'○','○','○');
   const g=t=>`<tr class="g"><td colspan="4">${t}</td></tr>`,th=(t,col)=>`<th class="c${who===col?' me':''}">${t}${who===col?'<br><small>（いまのあなた）</small>':''}</th>`;
   return `<table class="perm" id="permT"><tr><th>できること</th>${th('👤 みんな','m')}${th('🛠 補助者','h')}${th('👑 責任者','c')}</tr>
-    ${g('予定・付箋・メモ')}${all('予定を作る')}${all('自分が書いた予定を直す・消す')}${all('付箋を貼る・自分の付箋を直す・消す')}${all('月のメモを書く')}${all('一覧にない人を、名前を書いて足す')}
+    ${g('予定・付箋・メモ')}${all('予定を作る')}${all('自分が書いた予定を直す・消す')}${all('付箋を貼る・自分の付箋を直す・消す')}${all('月の方針を書く')}${all('一覧にない人を、名前を書いて足す')}
     ${g('自分のPCだけの設定')}${all('自分の名前・文字の大きさ・見え方')}${all('個人フォルダ・「自分だけ」の予定')}${all('左の欄を変える・書き出す・読み込む')}
     ${g(`責任者が補助者ごとに許すこと（${K.role==='helper'?'あなたに許されているものが ○':'△＝許された補助者だけ'}）`)}${PERMS.map(([p,t])=>row(t,'×',hv(p),'○')).join('')}
     ${g('責任者だけ')}${row('補助者を決める・申請を許す・補助者ごとに許すことを決める','×','×','○')}${row('共有フォルダを決める（目印を置く）・責任者の合言葉を変える','×','×','○')}
@@ -1476,7 +1480,7 @@ setTimeout(()=>Object.assign(ACT,{fsReset:()=>{LS.set('fsP',100);LS.set('fsAuto'
      （ページを開いて前に出している間だけ。会社の決まりで強制されるロックまで止められるかは、その決まりしだい）。
    ・合言葉ありで映している間に読み直しても、また映した状態から始まる。 */
 const KSS=(()=>{
-  const D={on:true,min:10,sec:15,lock:false,pw:null,wake:true,src:'shared',dim:false};
+  const D={on:true,min:10,sec:15,lock:false,pw:null,wake:true,src:'shared',dim:false,full:true};
   let C={},key='app',active=false,last=Date.now(),wl=null,imgs=[],idx=0,T={},blk=0,urls=[],mx=null,asking=false;
   const K_=()=>'kss.'+key;
   const get=()=>{try{return{...D,...JSON.parse(localStorage.getItem(K_())||'{}')}}catch(_){return{...D}}};
@@ -1524,7 +1528,7 @@ const KSS=(()=>{
     try{imgs=(C.images?await C.images():[])||[]}catch(_){imgs=[]}
     for(let i=imgs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[imgs[i],imgs[j]]=[imgs[j],imgs[i]]}
     idx=0;if(active&&imgs.length){await slide();T.s=setInterval(slide,Math.max(5,+s.sec||15)*1000)}}
-  function stop(){clearInterval(T.c);clearInterval(T.m);clearInterval(T.s);T={};q('#kss')?.remove();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];active=false;asking=false;localStorage.removeItem(K_()+'.on');
+  function stop(){if(T.fs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});clearInterval(T.c);clearInterval(T.m);clearInterval(T.s);T={};q('#kss')?.remove();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];active=false;asking=false;localStorage.removeItem(K_()+'.on');
     blk=Date.now()+500;last=Date.now();try{C.onEnd&&C.onEnd()}catch(e){console.warn(e)}}
   function wakeUp(){const s=get();if(!(s.lock&&s.pw)){stop();return}if(asking){q('#kss .kss-p input')?.focus();return}
     asking=true;const o=q('#kss');o.classList.add('ask');const p=document.createElement('div');p.className='kss-p';
@@ -1551,25 +1555,27 @@ const KSS=(()=>{
     return `<div class="kss-set">
     <div class="fr"><label>始まる</label><label style="width:auto"><input type="checkbox" data-kss="on" ${s.on?'checked':''}> さわらずに</label><input type="number" data-kss="min" min="1" max="240" value="${s.min}" style="width:70px"> 分たったら始める<button class="btn sm" data-kss-a="now">いま始める</button></div>
     <div class="fr"><label>画像</label>${C.imagesHtml?C.imagesHtml():''}<span class="hint">画像がなければ時計だけ映します。</span></div>
-    <div class="fr"><label>切り替え</label><input type="number" data-kss="sec" min="5" max="600" value="${s.sec}" style="width:70px"> 秒ごとに次の画像<label style="width:auto;margin-left:12px"><input type="checkbox" data-kss="dim" ${s.dim?'checked':''}> 暗めに映す</label></div>
+    <div class="fr"><label>切り替え</label><input type="number" data-kss="sec" min="5" max="600" value="${s.sec}" style="width:70px"> 秒ごとに次の画像<label style="width:auto;margin-left:12px"><input type="checkbox" data-kss="dim" ${s.dim?'checked':''}> 暗めに映す</label><label style="width:auto;margin-left:12px"><input type="checkbox" data-kss="full" ${s.full!==false?'checked':''}> 🌙 で始めたときは全画面にする</label></div>
     <div class="fr"><label>合言葉</label><label style="width:auto"><input type="checkbox" data-kss="lock" ${s.lock?'checked':''}> 戻るときに合言葉を聞く</label><span class="hint">${has?'合言葉：決まっています':'合言葉：まだ決まっていません'}</span></div>
     <div class="fr"><label></label><input type="password" id="kssPw1" placeholder="${has?'新しい合言葉':'合言葉（4文字以上）'}" style="width:150px"><input type="password" id="kssPw2" placeholder="もう一度" style="width:150px"><button class="btn sm" data-kss-a="pw">${has?'変える':'決める'}</button>${has?'<button class="btn sm" data-kss-a="pwdel">消す</button>':''}</div>
     <div class="fr"><label>PCを眠らせない</label><label style="width:auto"><input type="checkbox" data-kss="wake" ${s.wake?'checked':''}> このページを開いている間は、画面を消さず、Windows の画面ロック・スリープに入らないよう頼む</label><span class="hint">${'wakeLock' in navigator?(wakeOk()?'いま：効いています':'いま：効いていません（ページが前に出ていないときなど）'):'このブラウザは対応していません'}</span></div>
     <div class="hint" style="margin-left:86px">合言葉は「目隠し」です。読み直すとまた映した状態から始まりますが、本当の鍵ではありません。会社の決まりで強制される画面ロック・サインアウトまで止められるかは、その決まりしだいです。</div></div>`}
   async function onSet(e){const t=e.target;const k=t.dataset&&t.dataset.kss;if(!k)return;
-    if(k==='on'||k==='lock'||k==='wake'||k==='dim'){if(k==='lock'&&t.checked&&!get().pw){t.checked=false;alert('先に合言葉を決めてください');return}set({[k]:t.checked});if(k==='wake')wake()}
+    if(k==='on'||k==='lock'||k==='wake'||k==='dim'||k==='full'){if(k==='lock'&&t.checked&&!get().pw){t.checked=false;alert('先に合言葉を決めてください');return}set({[k]:t.checked});if(k==='wake')wake()}
     else if(k==='min')set({min:Math.max(1,Math.min(240,+t.value||10))});else if(k==='sec')set({sec:Math.max(5,Math.min(600,+t.value||15))});C.onSettings&&C.onSettings()}
   async function onBtn(e){const b=e.target.closest&&e.target.closest('[data-kss-a]');if(!b)return;e.preventDefault();const a=b.dataset.kssA;
-    if(a==='now'){setTimeout(start,200);return}
+    if(a==='now'){full();setTimeout(start,200);return}
     if(a==='pw'){const v=q('#kssPw1')?.value||'',v2=q('#kssPw2')?.value||'';if(v.length<4){alert('合言葉は4文字以上にしてください');return}if(v!==v2){alert('合言葉が2回で同じになっていません');return}
       const salt=Math.random().toString(36).slice(2);set({pw:{salt,hash:await sha(salt+v)},lock:true});C.onSettings&&C.onSettings();return}
     if(a==='pwdel'){if(!confirm('合言葉を消しますか（戻るときに合言葉を聞かなくなります）'))return;set({pw:null,lock:false});C.onSettings&&C.onSettings()}}
+  /* 全画面：押したとき（ブラウザの決まりで、押した操作のときだけできる）。戻ったら全画面もやめる */
+  function full(){const s=get();if(s.full===false||document.fullscreenElement)return;try{const r=document.documentElement.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>{T.fs=1}).catch(()=>{})}catch(_){}}
   function init(c){C=c||{};key=C.key||'app';css();
     ['mousemove','mousedown','mouseup','pointerdown','pointerup','click','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,onAct,{capture:true,passive:false}));
     setInterval(tick,5000);wake();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
     document.addEventListener('change',onSet);document.addEventListener('click',onBtn);
     const s=get();if(localStorage.getItem(K_()+'.on')==='1'&&s.lock&&s.pw)setTimeout(start,300)}
-  return{init,start,stop,get,set,settingsHtml,isActive:()=>active,wakeOk}})();
+  return{init,start,stop,get,set,settingsHtml,full,isActive:()=>active,wakeOk}})();
 
 /* ---- 訓練部ボードとスクリーンセーバーのつなぎ ----
    画像：共有フォルダの「スクリーンセーバー」フォルダ（だれでも画像を入れられる）か、このPCで選んだフォルダ。
@@ -1588,9 +1594,20 @@ KSS.init({key:'kb',images:ssImages,
     if(U.det&&U.det.o&&U.det.o.ev.id===e){if(K.beatNow)K.beatNow().then(()=>{if(!lockOf(U.det?.o?.ev)){K.setEditing(e)}rDetail()})}},
   onSettings:()=>{if($('#setm')&&U.stab==='base')rSettings()}});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.s==='ssSrc'){KSS.set({src:e.target.value});if($('#setm'))rSettings()}});
-setTimeout(()=>Object.assign(ACT,{ssNow:()=>setTimeout(()=>KSS.start(),200),
+setTimeout(()=>Object.assign(ACT,{ssNow:()=>{KSS.full();setTimeout(()=>KSS.start(),200)},
   ssPick:async()=>{if(!window.showDirectoryPicker){toast('Chrome か Edge で開いてください');return}try{const h=await showDirectoryPicker({mode:'read',id:'kbss'});await META.set('ssdir',h);toast(`「${h.name}」の画像を映します`);rSettings()}catch(e){if(e.name!=='AbortError')toast(e.message)}},
   ssMk:async()=>{if(K.mode!=='folder'){toast('共有フォルダにつないでいるときに使えます');return}try{await K.store.write(SS_DIR+'/はじめにお読みください.txt','このフォルダに入れた画像（png・jpg・gif・webp）を、スクリーンセーバーで順番に映します。\r\n');toast(`共有フォルダに「${SS_DIR}」フォルダを作りました。ここに画像を入れてください`,5000)}catch(e){toast('作れませんでした：'+(e.message||e))}}}),0);
+/* ---- 幅・高さ（このPCだけ LS sideW・polH） ---- */
+function layApply(){const r=document.documentElement.style;const w=LS.get('sideW',null),h=LS.get('polH',null);
+  if(w)r.setProperty('--sideW',w+'px');else r.removeProperty('--sideW');if(h)r.setProperty('--polH',h+'px');else r.removeProperty('--polH')}
+layApply();
+{let RZ=null;
+  document.addEventListener('mousedown',e=>{const sp=e.target.closest&&e.target.closest('.spl');if(!sp||e.button!==0)return;e.preventDefault();const v=sp.id==='splV';
+    RZ={v,x:e.clientX,y:e.clientY,w:$('aside').offsetWidth,h:$('#mpol').offsetHeight,el:sp};sp.classList.add('on');document.body.classList.add('rsz');document.body.classList.toggle('h',!v)});
+  document.addEventListener('mousemove',e=>{if(!RZ)return;if(RZ.v){const w=Math.max(150,Math.min(Math.round(innerWidth*.6),RZ.w+e.clientX-RZ.x));document.documentElement.style.setProperty('--sideW',w+'px');RZ.nw=w}
+    else{const h=Math.max(26,Math.min(Math.round(innerHeight*.5),RZ.h+e.clientY-RZ.y));document.documentElement.style.setProperty('--polH',h+'px');RZ.nh=h}});
+  document.addEventListener('mouseup',()=>{if(!RZ)return;if(RZ.nw)LS.set('sideW',RZ.nw);if(RZ.nh)LS.set('polH',RZ.nh);RZ.el.classList.remove('on');document.body.classList.remove('rsz','h');RZ=null;U._wkKeep=true;render()});
+  document.addEventListener('dblclick',e=>{const sp=e.target.closest&&e.target.closest('.spl');if(!sp)return;LS.set(sp.id==='splV'?'sideW':'polH',null);layApply();U._wkKeep=true;render()})}
 (async function boot(){
   const h=await META.get('dir');
   if(h){let p='prompt';try{p=await h.queryPermission({mode:'readwrite'})}catch(_){}
